@@ -1,0 +1,58 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-07-09 17:40:23.044499",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "rpt_item",
+  "acct",
+  "rate",
+  "sort_id"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "acct",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "\u6765\u6e90\u79d1\u76ee",
+   "options": "Account",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "rate",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "\u7cfb\u6570",
+   "reqd": 1
+  },
+  {
+   "fieldname": "rpt_item",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "\u62a5\u8868\u9879\u76ee",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sort_id",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "\u5e8f\u53f7"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2024-07-25 11:16:58.683736",
+ "modified_by": "Administrator",
+ "module": "AccountingForChina",
+ "name": "AC_BalanceSheet_Config_Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

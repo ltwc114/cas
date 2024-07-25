@@ -1,0 +1,67 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"FeKfIL0AQW\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">\u4e2d\u56fd\u4f1a\u8ba1</span>\",\"col\":12}},{\"id\":\"lQY2sr1YyI\",\"type\":\"card\",\"data\":{\"card_name\":\"\u62a5\u8868\",\"col\":4}},{\"id\":\"BypkcDVPzg\",\"type\":\"card\",\"data\":{\"card_name\":\"\u914d\u7f6e\",\"col\":4}}]",
+ "creation": "2024-07-25 17:16:55.626789",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "\u4e2d\u56fd\u4f1a\u8ba1",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u62a5\u8868",
+   "link_count": 1,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u8d44\u4ea7\u8d1f\u503a\u8868",
+   "link_count": 0,
+   "link_to": "AC_BalanceSheet",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u914d\u7f6e",
+   "link_count": 1,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u8d44\u4ea7\u8d1f\u503a\u8868\u914d\u7f6e",
+   "link_count": 0,
+   "link_to": "AC_BalanceSheet_Config",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2024-07-25 17:21:07.869558",
+ "modified_by": "Administrator",
+ "module": "AccountingForChina",
+ "name": "\u4e2d\u56fd\u4f1a\u8ba1",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 45.0,
+ "shortcuts": [],
+ "title": "\u4e2d\u56fd\u4f1a\u8ba1"
+}
