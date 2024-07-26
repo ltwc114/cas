@@ -8,6 +8,6 @@ frappe.ui.form.on("AC_BalanceSheet", {
                 .then(r => {
                     frappe.msgprint("生成成功!");
                 })
-        })
+        });        
     },
 });
