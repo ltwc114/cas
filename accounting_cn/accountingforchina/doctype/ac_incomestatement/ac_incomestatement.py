@@ -20,10 +20,10 @@ from erpnext.accounts.utils import get_balance_on
 from frappe.utils import flt
 
 
-class AC_Income_Statement(Document):
+class AC_IncomeStatement(Document):
 	@frappe.whitelist()
 	def build_report(self):
-		doc = frappe.get_doc("AC_Income_Statement_Config", self.company)
+		doc = frappe.get_doc("AC_IncomeStatement_Config", self.company)
 		if not doc:
 			frappe.throw("没有找到当前公司的报表配置!")
 		from_date =  self.report_date[:4] + "-01-01"

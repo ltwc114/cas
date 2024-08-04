@@ -44,7 +44,7 @@
  "modified": "2024-08-02 23:37:45.140974",
  "modified_by": "Administrator",
  "module": "AccountingForChina",
- "name": "AC_Income_Statement_Item",
+ "name": "AC_IncomeStatement_Item",
  "naming_rule": "Random",
  "owner": "Administrator",
  "permissions": [],

@@ -1,0 +1,123 @@
+{
+ "actions": [],
+ "autoname": "format:{company}-{report_date}",
+ "creation": "2024-08-04 23:23:29.821459",
+ "default_view": "List",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "column_break_jmcj",
+  "report_date",
+  "section_break_rolo",
+  "refresh_time",
+  "comment",
+  "section_break_igxs",
+  "childs",
+  "section_break_quwg",
+  "gls"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "\u516c\u53f8",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_jmcj",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "report_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "\u62a5\u544a\u65e5\u671f",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_rolo",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "refresh_time",
+   "fieldtype": "Datetime",
+   "label": "\u6570\u636e\u66f4\u65b0\u65f6\u95f4",
+   "read_only": 1
+  },
+  {
+   "fieldname": "comment",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "\u5907\u6ce8"
+  },
+  {
+   "fieldname": "section_break_igxs",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "childs",
+   "fieldtype": "Table",
+   "label": "\u62a5\u8868\u660e\u7ec6",
+   "options": "AC_CashFlow_Item"
+  },
+  {
+   "fieldname": "section_break_quwg",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "gls",
+   "fieldtype": "Table",
+   "label": "\u51ed\u8bc1\u660e\u7ec6",
+   "options": "AC_CashFlow_GL"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-08-05 02:26:34.212109",
+ "modified_by": "Administrator",
+ "module": "AccountingForChina",
+ "name": "AC_CashFlow",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "\u4e2d\u56fd\u4f1a\u8ba1-\u7ba1\u7406",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "\u4e2d\u56fd\u4f1a\u8ba1-\u67e5\u770b",
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

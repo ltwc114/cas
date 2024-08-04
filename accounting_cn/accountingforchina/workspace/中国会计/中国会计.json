@@ -16,7 +16,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "\u62a5\u8868",
-   "link_count": 2,
+   "link_count": 3,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -36,7 +36,17 @@
    "is_query_report": 0,
    "label": "\u635f\u76ca\u8868",
    "link_count": 0,
-   "link_to": "AC_Income_Statement",
+   "link_to": "AC_IncomeStatement",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u73b0\u91d1\u6d41\u91cf\u8868",
+   "link_count": 0,
+   "link_to": "AC_CashFlow",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -45,7 +55,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "\u914d\u7f6e",
-   "link_count": 2,
+   "link_count": 3,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -65,13 +75,23 @@
    "is_query_report": 0,
    "label": "\u635f\u76ca\u8868\u914d\u7f6e",
    "link_count": 0,
-   "link_to": "AC_Income_Statement_Config",
+   "link_to": "AC_IncomeStatement_Config",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u73b0\u91d1\u6d41\u91cf\u8868\u914d\u7f6e",
+   "link_count": 0,
+   "link_to": "AC_CashFlow_Config",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
   }
  ],
- "modified": "2024-08-02 23:41:09.582737",
+ "modified": "2024-08-04 23:43:08.653880",
  "modified_by": "Administrator",
  "module": "AccountingForChina",
  "name": "\u4e2d\u56fd\u4f1a\u8ba1",

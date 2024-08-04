@@ -2,7 +2,7 @@
 // For license information, please see license.txt
 
 
-frappe.ui.form.on("AC_Income_Statement_Config", {
+frappe.ui.form.on("AC_IncomeStatement_Config", {
 	refresh(frm) {
         frm.set_query("acct", "items", function (doc, cdt, cdn) {            
             return {

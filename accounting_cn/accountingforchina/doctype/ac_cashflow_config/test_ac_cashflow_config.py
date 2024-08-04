@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestAC_Income_Statement(FrappeTestCase):
+class TestAC_CashFlow_Config(FrappeTestCase):
 	pass

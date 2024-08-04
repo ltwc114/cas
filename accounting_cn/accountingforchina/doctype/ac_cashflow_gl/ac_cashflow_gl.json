@@ -1,0 +1,106 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "hash",
+ "creation": "2024-08-05 02:19:07.991581",
+ "default_view": "List",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "cash_type",
+  "gl_entry",
+  "posting_date",
+  "account",
+  "party_type",
+  "party",
+  "debit",
+  "credit",
+  "against",
+  "voucher_no",
+  "project",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "gl_entry",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "gl_entry"
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "posting_date"
+  },
+  {
+   "fieldname": "account",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "account"
+  },
+  {
+   "fieldname": "party_type",
+   "fieldtype": "Data",
+   "label": "party_type"
+  },
+  {
+   "fieldname": "party",
+   "fieldtype": "Data",
+   "label": "party"
+  },
+  {
+   "fieldname": "debit",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "debit"
+  },
+  {
+   "fieldname": "credit",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "credit"
+  },
+  {
+   "fieldname": "against",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "against"
+  },
+  {
+   "fieldname": "voucher_no",
+   "fieldtype": "Data",
+   "label": "voucher_no"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Data",
+   "label": "project"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Data",
+   "label": "remarks"
+  },
+  {
+   "columns": 2,
+   "fieldname": "cash_type",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "cash_type"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2024-08-05 02:27:39.229915",
+ "modified_by": "Administrator",
+ "module": "AccountingForChina",
+ "name": "AC_CashFlow_GL",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

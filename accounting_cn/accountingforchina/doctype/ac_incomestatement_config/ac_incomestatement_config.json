@@ -29,15 +29,15 @@
    "fieldname": "items",
    "fieldtype": "Table",
    "label": "\u6570\u636e\u6765\u6e90",
-   "options": "AC_Income_Statement_Config_Item"
+   "options": "AC_IncomeStatement_Config_Item"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-08-02 23:31:04.892915",
+ "modified": "2024-08-04 23:25:18.730744",
  "modified_by": "Administrator",
  "module": "AccountingForChina",
- "name": "AC_Income_Statement_Config",
+ "name": "AC_IncomeStatement_Config",
  "naming_rule": "By fieldname",
  "owner": "Administrator",
  "permissions": [

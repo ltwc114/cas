@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class AC_Income_Statement_Item(Document):
+class AC_CashFlow_GL(Document):
 	pass
