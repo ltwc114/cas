@@ -15,91 +15,98 @@ from frappe.utils import flt
 class AC_CashFlow(Document):
 	@frappe.whitelist()
 	def build_report(self):
-		doc = frappe.get_doc("AC_IncomeStatement_Config", self.company)
+		doc = frappe.get_doc("AC_CashFlow_Config", self.company)
 		if not doc:
 			frappe.throw("没有找到当前公司的报表配置!")
 		doc_dict = doc.as_dict()
 		from_date =  self.report_date[:4] + "-01-01"
-		to_date = self.report_date[:4] + "-12-31"	
+		to_date = self.report_date[:4] + "-12-31"
+		# 读取凭证数据	
+		query_sql = """
+with gl_temp as
+(
+	SELECT
+	gl.voucher_no,
+	gl.name as gl_name,
+	gl.account,
+	gl.debit,
+	gl.credit,
+	a.account_type,gl.posting_date,gl.against ,gl.project,gl.remarks  
+	from `tabGL Entry` gl inner join `tabAccount` a on gl.account = a.name
+	where gl.voucher_no in
+	(
+		SELECT gl.voucher_no
+		from `tabGL Entry` gl 
+		inner join `tabAccount` a on gl.account = a.name 
+		where posting_date >= '2024-01-01' and posting_date<= '2024-12-31'
+		and gl.company = '明天国际'
+		and a.account_type in ('Cash','Bank')
+	)
+	order by voucher_no
+) 
 
+select t1.*,against2 from 
+(
+	select * from gl_temp where account_type in ('Cash','Bank')
+) t1
+left JOIN 
+(
+	select voucher_no,max(account) as against2  from gl_temp where account_type not in ('Cash','Bank') group by voucher_no
+) t2 on t1.voucher_no = t2.voucher_no"""
+		data_list = frappe.db.sql(query_sql,as_dict=True) 
+		# 创建一个空的结果字典
+		result_dict = {}
 
-		account = frappe.qb.DocType('Account')    
-		gle = frappe.qb.DocType('GL Entry')
-		pe = frappe.qb.DocType('Payment Entry')
-		data = frappe.qb.from_(gle
-            ).join(account
-            ).on( (gle.account == account.name) & (gle.company == account.company)
-            ).left_join(pe
-            ).on((gle.voucher_type == 'Payment Entry') & (gle.voucher_no == pe.name)
-            ).where(
-                (account.company == self.company) &
-                (gle.is_cancelled == 0) &
-                (gle.posting_date >= from_date) &
-                (gle.posting_date <= to_date) &
-                (account.account_type.isin(['Cash','Bank']))
-            ).select(
-                gle.name.as_('gl_entry'),
-                gle.posting_date,                
-                gle.account,
-                pe.party_type,
-                pe.party,
-                gle.cost_center,
-                gle.debit,
-                gle.credit,                
-                gle.against,
-                gle.voucher_type,
-                gle.voucher_no,                
-                gle.project,
-                gle.remarks
-            ).run(as_dict = True)
+		# 遍历字典列表
+		for d in data_list:
+			for key, value in d.items():
+				# 如果键已存在，则添加值到列表中
+				if key in result_dict:
+					result_dict[key].append(value)
+				else:
+					# 如果键不存在，则创建新列表
+					result_dict[key] = [value]
 		
-		# df_gl = pd.DataFrame.from_dict(data)
-		# df_map = pd.DataFrame.from_dict(doc_dict['items'])
-		print(data)
-		print(doc_dict['items'])
-		return
+		print(result_dict)		
+		df_gl = pd.DataFrame(result_dict)		
+		print(df_gl)		
 
+		result_dict2 = {}
 
-		acct_list = []
-		for item in doc.items:
-			# print(item.acct)
-			last_year_total = 0
-			this_year_total = get_balance_on(company=self.company, 
-									account=item.acct, 
-									start_date=from_date,
-									date=to_date,
-									ignore_account_permission=True)
-			acct_list.append(
-				{
-					"报表项目": item.rpt_item,
-					"科目": item.acct,
-					"去年": last_year_total * item.rate,
-					"今年": this_year_total * item.rate,
-					"序号": item.sort_id,
-				}
-			)
-		# 从字典创建DataFrame
-		df = pd.DataFrame.from_dict(acct_list)
-		print(df)
-		summary = (
-			df.groupby("报表项目")
-			.agg({"去年": "sum", "今年": "sum", "序号": "max"})
-			.reset_index()
-			.sort_values(by="序号")
-		)
-		print(summary)
-		# temp = df[["科目","期初","期末"]].rename(columns={'科目': '报表项目'})
-		# summary1 = pd.concat([summary,temp]).reset_index(drop=True)
-		# print(summary1)
-		self.childs = []
-		for index, row in summary.iterrows():
+		# 遍历字典列表
+		for d in doc_dict['items']:
+			for key, value in d.items():
+				# 如果键已存在，则添加值到列表中
+				if key in result_dict2:
+					result_dict2[key].append(value)
+				else:
+					# 如果键不存在，则创建新列表
+					result_dict2[key] = [value]
+		print(result_dict2)	
+		df_map = pd.DataFrame(result_dict2)		
+		print(df_map)
+		result_df = pd.merge(df_gl, df_map,left_on="against2",right_on="acct",how="left")
+		result_df.fillna(0)
+		result_df["project"] = result_df["project"].fillna("")
+		result_df["rpt_item"] = result_df["rpt_item"].fillna("")
+		self.gls = []
+		for index, row in result_df.iterrows():
+			print(row)
 			self.append(
-				"childs",
+				"gls",
 				{
-					"rpt_item": row["报表项目"],
-					"last_year": row["去年"],
-					"this_year": row["今年"],
-					"sort_id": row["序号"],
+					"rpt_item": row["rpt_item"],
+					"voucher_no": row["voucher_no"],
+					"gl_name": row["gl_name"],
+					"account": row["account"],
+					"debit": row["debit"],
+					"credit": row["credit"],
+					"account_type": row["account_type"],
+					"posting_date": row["posting_date"],
+					"against": row["against"],
+					"project": row["project"],
+					"remarks": row["remarks"],
+					"against2": row["against2"]
 				},
 			)
 		self.refresh_time = datetime.datetime.now()
