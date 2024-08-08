@@ -88,8 +88,9 @@ left JOIN
 		result_df = pd.merge(df_gl, df_map,left_on="against2",right_on="acct",how="left")
 		result_df.fillna(0)
 		result_df["project"] = result_df["project"].fillna("")
-		result_df["rpt_item"] = result_df["rpt_item"].fillna("")
-		result_df["rate"] = result_df["rate"].fillna(0)
+		result_df["rpt_item"] = result_df["rpt_item"].fillna("未分类报表项")
+		result_df["rate"] = result_df["rate"].fillna(0)		
+		result_df["sort_id"] = result_df["rate"].fillna(9999)
 		result_df["amount"] = (result_df["debit"] - result_df["credit"]) * result_df["rate"] 
 		self.gls = []
 		for index, row in result_df.iterrows():
@@ -117,7 +118,7 @@ left JOIN
             .agg({"amount": "sum",  "sort_id": "max"})
             .reset_index()
             .sort_values(by="sort_id")
-        )
+        )		
 
 		self.childs = []
 		for index, row in summary.iterrows():
