@@ -89,6 +89,8 @@ left JOIN
 		result_df.fillna(0)
 		result_df["project"] = result_df["project"].fillna("")
 		result_df["rpt_item"] = result_df["rpt_item"].fillna("")
+		result_df["rate"] = result_df["rate"].fillna(0)
+		result_df["amount"] = (result_df["debit"] - result_df["credit"]) * result_df["rate"] 
 		self.gls = []
 		for index, row in result_df.iterrows():
 			print(row)
@@ -109,5 +111,25 @@ left JOIN
 					"against2": row["against2"]
 				},
 			)
+
+		summary = (
+            result_df.groupby("rpt_item")
+            .agg({"amount": "sum",  "sort_id": "max"})
+            .reset_index()
+            .sort_values(by="sort_id")
+        )
+
+		self.childs = []
+		for index, row in summary.iterrows():
+			self.append(
+                "childs",
+                {
+                    "rpt_item": row["rpt_item"],
+                    "this_year": row["amount"],
+                    "closing_balance": 0,
+                    "sort_id": row["sort_id"],
+                }
+            )
 		self.refresh_time = datetime.datetime.now()
 		self.save(ignore_permissions=True)
+
