@@ -38,14 +38,14 @@ with gl_temp as
 		SELECT gl.voucher_no
 		from `tabGL Entry` gl 
 		inner join `tabAccount` a on gl.account = a.name 
-		where posting_date >= '{from_date}' and posting_date<= '{to_date}'
+		where posting_date >= '2024-01-01' and posting_date<= '2024-12-31'
 		and gl.company = '明天国际'
 		and a.account_type in ('Cash','Bank')
 	)
 	order by voucher_no
 ) 
 
-select t1.*,against2 from 
+select t1.*,ifnull(t2.against2,'') from 
 (
 	select * from gl_temp where account_type in ('Cash','Bank')
 ) t1
