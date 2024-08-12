@@ -8,6 +8,12 @@
 // });
 frappe.ui.form.on("AC_CashFlow", {
     refresh(frm) {
+        frm.add_custom_button('获取数据', () => {
+            frm.call('get_data', { throw_if_missing: true })
+                .then(r => {
+                    frappe.msgprint("获取数据成功!");
+                })
+        }); 
         frm.add_custom_button('生成报表', () => {
             frm.call('build_report', { throw_if_missing: true })
                 .then(r => {

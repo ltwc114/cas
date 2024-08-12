@@ -13,12 +13,14 @@
   "account",
   "debit",
   "credit",
+  "amount",
   "account_type",
   "posting_date",
   "against",
   "against2",
   "project",
-  "remarks"
+  "remarks",
+  "sort_id"
  ],
  "fields": [
   {
@@ -36,13 +38,11 @@
   {
    "fieldname": "debit",
    "fieldtype": "Currency",
-   "in_list_view": 1,
    "label": "\u501f\u65b9"
   },
   {
    "fieldname": "credit",
    "fieldtype": "Currency",
-   "in_list_view": 1,
    "label": "\u8d37\u65b9"
   },
   {
@@ -90,12 +90,25 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "\u5bf9\u65b9\u79d1\u76ee"
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "\u91d1\u989d",
+   "precision": "2"
+  },
+  {
+   "fieldname": "sort_id",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "\u5e8f\u53f7"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-08-08 17:02:29.826215",
+ "modified": "2024-08-12 23:57:32.289483",
  "modified_by": "Administrator",
  "module": "AccountingForChina",
  "name": "AC_CashFlow_GL",

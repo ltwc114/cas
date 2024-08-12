@@ -14,7 +14,7 @@ from frappe.utils import flt
 
 class AC_CashFlow(Document):
 	@frappe.whitelist()
-	def build_report(self):
+	def get_data(self):
 		doc = frappe.get_doc("AC_CashFlow_Config", self.company)
 		if not doc:
 			frappe.throw("没有找到当前公司的报表配置!")
@@ -45,7 +45,7 @@ with gl_temp as
 	order by voucher_no
 ) 
 
-select t1.*,ifnull(t2.against2,'') from 
+select t1.*,ifnull(t2.against2,'') as against2 from 
 (
 	select * from gl_temp where account_type in ('Cash','Bank')
 ) t1
@@ -84,12 +84,11 @@ left JOIN
 					result_dict2[key] = [value]
 		print(result_dict2)	
 		df_map = pd.DataFrame(result_dict2)		
-		print(df_map)
-		result_df = pd.merge(df_gl, df_map,left_on="against2",right_on="acct",how="left")
-		result_df.fillna(0)
+		print(df_map.head())
+		result_df = pd.merge(df_gl, df_map,left_on="against2",right_on="acct",how="left")		
 		result_df["project"] = result_df["project"].fillna("")
 		result_df["rpt_item"] = result_df["rpt_item"].fillna("未分类报表项")
-		result_df["rate"] = result_df["rate"].fillna(0)		
+		result_df["rate"] = result_df["rate"].fillna(1)		
 		result_df["sort_id"] = result_df["rate"].fillna(9999)
 		result_df["amount"] = (result_df["debit"] - result_df["credit"]) * result_df["rate"] 
 		self.gls = []
@@ -109,17 +108,36 @@ left JOIN
 					"against": row["against"],
 					"project": row["project"],
 					"remarks": row["remarks"],
-					"against2": row["against2"]
+					"against2": row["against2"],
+					"amount": row["amount"],
+					"sort_id": row["sort_id"]
 				},
-			)
+			)		
+		self.refresh_time = datetime.datetime.now()
+		self.childs = []
+		self.save(ignore_permissions=True)
 
+	@frappe.whitelist()
+	def build_report(self):
+		doc_dict = self.as_dict()
+		report_dict = {}
+		# 遍历字典列表
+		for d in doc_dict["gls"]:
+			for key, value in d.items():
+				# 如果键已存在，则添加值到列表中
+				if key in report_dict:
+					report_dict[key].append(value)
+				else:
+					# 如果键不存在，则创建新列表
+					report_dict[key] = [value]
+		print(report_dict)	
+		result_df = pd.DataFrame(report_dict)
 		summary = (
             result_df.groupby("rpt_item")
             .agg({"amount": "sum",  "sort_id": "max"})
             .reset_index()
             .sort_values(by="sort_id")
-        )		
-
+        )
 		self.childs = []
 		for index, row in summary.iterrows():
 			self.append(
@@ -127,10 +145,11 @@ left JOIN
                 {
                     "rpt_item": row["rpt_item"],
                     "this_year": row["amount"],
-                    "closing_balance": 0,
+                    "last_year": 0,
                     "sort_id": row["sort_id"],
                 }
             )
 		self.refresh_time = datetime.datetime.now()
 		self.save(ignore_permissions=True)
+
 
