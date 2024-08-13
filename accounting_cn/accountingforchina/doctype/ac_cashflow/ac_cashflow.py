@@ -45,14 +45,39 @@ with gl_temp as
 	order by voucher_no
 ) 
 
-select t1.*,ifnull(t2.against2,'') as against2 from 
+select 
+t1.voucher_no,
+t1.gl_name,
+t1.account,	
+t1.credit * t3.debit_rate as debit,
+t1.debit * t3.credit_rate as credit,
+t1.account_type,
+t1.posting_date,
+t1.against ,
+t2.project,
+t1.remarks,
+ifnull(t2.against2,'') as against2 from 
 (
-	select * from gl_temp where account_type in ('Cash','Bank')
+	select * from gl_temp where account_type not in ('Cash','Bank')
 ) t1
 left JOIN 
 (
-	select voucher_no,max(account) as against2  from gl_temp where account_type not in ('Cash','Bank') group by voucher_no
-) t2 on t1.voucher_no = t2.voucher_no"""
+	select voucher_no,max(project) as project,max(against) as against2 from gl_temp where account_type in ('Cash','Bank') group by voucher_no
+) t2 on t1.voucher_no = t2.voucher_no
+left join
+(
+	select
+	voucher_no,
+	case when sum(case when account_type not in ('Cash','Bank') then credit else 0 end)  > 0
+	 then sum(case when account_type in ('Cash','Bank') then debit else 0 end)/sum(case when account_type not in ('Cash','Bank') then credit else 0 end)
+	 else 0
+	end as debit_rate,
+	case when sum(case when account_type not in ('Cash','Bank') then debit else 0 end)  > 0
+		then sum(case when account_type in ('Cash','Bank') then credit else 0 end)/sum(case when account_type not in ('Cash','Bank') then debit else 0 end) 
+		else 0
+	end as credit_rate
+	from gl_temp group by voucher_no
+) t3 on t1.voucher_no = t3.voucher_no"""
 		data_list = frappe.db.sql(query_sql,as_dict=True) 
 		# 创建一个空的结果字典
 		result_dict = {}
@@ -85,11 +110,11 @@ left JOIN
 		print(result_dict2)	
 		df_map = pd.DataFrame(result_dict2)		
 		print(df_map.head())
-		result_df = pd.merge(df_gl, df_map,left_on="against2",right_on="acct",how="left")		
+		result_df = pd.merge(df_gl, df_map,left_on="account",right_on="acct",how="left")		
 		result_df["project"] = result_df["project"].fillna("")
 		result_df["rpt_item"] = result_df["rpt_item"].fillna("未分类报表项")
 		result_df["rate"] = result_df["rate"].fillna(1)		
-		result_df["sort_id"] = result_df["rate"].fillna(9999)
+		result_df["sort_id"] = result_df["sort_id"].fillna(9999)
 		result_df["amount"] = (result_df["debit"] - result_df["credit"]) * result_df["rate"] 
 		self.gls = []
 		for index, row in result_df.iterrows():
