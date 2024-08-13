@@ -4,7 +4,7 @@
 import frappe
 from frappe.model.document import Document
 from erpnext.accounts.utils import FiscalYearError, get_balance_on, get_currency_precision, get_fiscal_year
-import datetime
+from frappe.utils import cint, cstr, flt, getdate, datetime, get_first_day, get_last_day, formatdate
 from frappe.utils import getdate
 from frappe.utils.data import cstr, nowdate
 import pandas as pd
@@ -20,7 +20,7 @@ class AC_CashFlow(Document):
 			frappe.throw("没有找到当前公司的报表配置!")
 		doc_dict = doc.as_dict()
 		from_date =  self.report_date[:4] + "-01-01"
-		to_date = self.report_date[:4] + "-12-31"
+		to_date = get_last_day(datetime.datetime.strptime(self.report_date, "%Y-%m-%d").date()).strftime("%Y-%m-%d")
 		# 读取凭证数据	
 		query_sql = f"""
 with gl_temp as
@@ -38,8 +38,8 @@ with gl_temp as
 		SELECT gl.voucher_no
 		from `tabGL Entry` gl 
 		inner join `tabAccount` a on gl.account = a.name 
-		where posting_date >= '2024-01-01' and posting_date<= '2024-12-31'
-		and gl.company = '明天国际'
+		where posting_date >= '{from_date}' and posting_date <= '{to_date}'
+		and gl.company = '{self.company}'
 		and a.account_type in ('Cash','Bank')
 	)
 	order by voucher_no
