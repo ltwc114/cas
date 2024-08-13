@@ -1,7 +1,7 @@
 # Copyright (c) 2024, json_wang and contributors
 # For license information, please see license.txt
 
-# import frappe
+from frappe.utils import cint, cstr, flt, getdate, datetime, get_first_day, get_last_day, formatdate
 from frappe.model.document import Document
 import frappe
 from frappe import _
@@ -14,10 +14,10 @@ import pandas as pd
 class AC_BalanceSheet(Document):
     @frappe.whitelist()
     def build_report(self):
-        doc = frappe.get_doc("AC_BalanceSheet_Config", self.company)
+        doc = frappe.get_doc("AC_BalanceSheet_Config", self.config_version)
         if not doc:
             frappe.throw("没有找到当前公司的报表配置!")
-        end_date = getdate(self.report_date)
+        end_date = get_last_day(getdate(self.report_date))
         last_year = end_date.replace(year=end_date.year - 1)
         start_date = last_year.replace(month=12, day=31)
         # print(start_date)

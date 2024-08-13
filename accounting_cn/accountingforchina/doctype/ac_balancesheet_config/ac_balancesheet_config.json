@@ -1,12 +1,14 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:company",
+ "autoname": "format:{company}-{version}",
  "creation": "2024-07-09 17:24:15.679978",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "company",
+  "column_break_jkwv",
+  "version",
   "section_break_mowg",
   "items"
  ],
@@ -17,8 +19,7 @@
    "in_list_view": 1,
    "label": "\u516c\u53f8",
    "options": "Company",
-   "reqd": 1,
-   "unique": 1
+   "reqd": 1
   },
   {
    "fieldname": "items",
@@ -29,15 +30,26 @@
   {
    "fieldname": "section_break_mowg",
    "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_jkwv",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "version",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "\u7248\u672c",
+   "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-07-25 11:25:37.993342",
+ "modified": "2024-08-13 23:31:21.414950",
  "modified_by": "Administrator",
  "module": "AccountingForChina",
  "name": "AC_BalanceSheet_Config",
- "naming_rule": "By fieldname",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {

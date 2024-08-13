@@ -1,14 +1,15 @@
 {
  "actions": [],
- "autoname": "format:{company}-{report_date}",
+ "autoname": "format:{config_version}-{report_date}",
  "creation": "2024-07-25 10:52:27.729252",
  "default_view": "List",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "company",
-  "column_break_jmcj",
   "report_date",
+  "column_break_jmcj",
+  "config_version",
   "section_break_rolo",
   "refresh_time",
   "comment",
@@ -60,11 +61,18 @@
    "fieldtype": "Datetime",
    "label": "\u6570\u636e\u66f4\u65b0\u65f6\u95f4",
    "read_only": 1
+  },
+  {
+   "fieldname": "config_version",
+   "fieldtype": "Link",
+   "label": "\u7248\u672c",
+   "options": "AC_BalanceSheet_Config",
+   "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-08-03 01:01:51.123019",
+ "modified": "2024-08-13 23:38:36.933040",
  "modified_by": "Administrator",
  "module": "AccountingForChina",
  "name": "AC_BalanceSheet",

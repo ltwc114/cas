@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 from erpnext.accounts.report.profit_and_loss_statement.profit_and_loss_statement import get_net_profit_loss
+from frappe.utils import cint, cstr, flt, getdate, datetime, get_first_day, get_last_day, formatdate
 from frappe.model.document import Document
 import frappe
 from frappe import _
@@ -27,7 +28,7 @@ class AC_IncomeStatement(Document):
 		if not doc:
 			frappe.throw("没有找到当前公司的报表配置!")
 		from_date =  self.report_date[:4] + "-01-01"
-		to_date = self.report_date[:4] + "-12-31"		
+		to_date = get_last_day(datetime.datetime.strptime(self.report_date, "%Y-%m-%d").date()).strftime("%Y-%m-%d")	
 
 		acct_list = []
 		for item in doc.items:
