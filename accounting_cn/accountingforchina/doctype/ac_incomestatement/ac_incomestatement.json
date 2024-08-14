@@ -1,14 +1,15 @@
 {
  "actions": [],
- "autoname": "format:{company}-{report_date}",
+ "autoname": "format:{config_version}-{report_date}",
  "creation": "2024-08-02 23:38:43.584181",
  "default_view": "List",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "company",
-  "column_break_jmcj",
   "report_date",
+  "column_break_jmcj",
+  "config_version",
   "section_break_rolo",
   "refresh_time",
   "comment",
@@ -60,11 +61,18 @@
    "fieldtype": "Table",
    "label": "\u62a5\u8868\u660e\u7ec6",
    "options": "AC_IncomeStatement_Item"
+  },
+  {
+   "fieldname": "config_version",
+   "fieldtype": "Link",
+   "label": "\u7248\u672c",
+   "options": "AC_IncomeStatement_Config",
+   "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-08-04 23:24:53.066365",
+ "modified": "2024-08-14 22:40:23.501042",
  "modified_by": "Administrator",
  "module": "AccountingForChina",
  "name": "AC_IncomeStatement",

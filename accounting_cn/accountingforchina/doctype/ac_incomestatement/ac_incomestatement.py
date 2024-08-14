@@ -24,16 +24,23 @@ from frappe.utils import flt
 class AC_IncomeStatement(Document):
 	@frappe.whitelist()
 	def build_report(self):
-		doc = frappe.get_doc("AC_IncomeStatement_Config", self.company)
+		doc = frappe.get_doc("AC_IncomeStatement_Config", self.config_version)
 		if not doc:
 			frappe.throw("没有找到当前公司的报表配置!")
+		report_date = datetime.datetime.strptime(self.report_date, "%Y-%m-%d").date()
 		from_date =  self.report_date[:4] + "-01-01"
-		to_date = get_last_day(datetime.datetime.strptime(self.report_date, "%Y-%m-%d").date()).strftime("%Y-%m-%d")	
+		to_date = get_last_day(report_date).strftime("%Y-%m-%d")	
+		last_year_from_date=datetime.date(report_date.year-1, 1, 1).strftime("%Y-%m-%d")
+		last_year_to_date=datetime.date(report_date.year-1, 12, 31).strftime("%Y-%m-%d")
 
 		acct_list = []
 		for item in doc.items:
 			# print(item.acct)
-			last_year_total = 0
+			last_year_total = get_balance_on(company=self.company, 
+									account=item.acct, 
+									start_date=last_year_from_date,
+									date=last_year_to_date,
+									ignore_account_permission=True)
 			this_year_total = get_balance_on(company=self.company, 
 									account=item.acct, 
 									start_date=from_date,
