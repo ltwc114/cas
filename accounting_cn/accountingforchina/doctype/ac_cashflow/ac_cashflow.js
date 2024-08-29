@@ -19,6 +19,13 @@ frappe.ui.form.on("AC_CashFlow", {
                 .then(r => {
                     frappe.msgprint("生成成功!");
                 })
-        });        
+        }); 
+        frm.set_query("config_version", function (doc, cdt, cdn) {            
+            return {
+                "filters": {
+                    "company": ["=",frm.doc.company]
+                }
+            };
+        });         
     },
 });
