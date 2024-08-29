@@ -8,5 +8,6 @@ frappe.ui.form.on("AC_CashFlow_Config", {
                 }
             };
         });
+        
 	},
 });
