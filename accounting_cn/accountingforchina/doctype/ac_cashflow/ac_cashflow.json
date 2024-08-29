@@ -1,14 +1,15 @@
 {
  "actions": [],
- "autoname": "format:{company}-{report_date}",
+ "autoname": "format:{config_version}-{report_date}",
  "creation": "2024-08-04 23:23:29.821459",
  "default_view": "List",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "company",
-  "column_break_jmcj",
   "report_date",
+  "column_break_jmcj",
+  "config_version",
   "section_break_rolo",
   "refresh_time",
   "comment",
@@ -72,11 +73,18 @@
    "fieldtype": "Table",
    "label": "\u51ed\u8bc1\u660e\u7ec6",
    "options": "AC_CashFlow_GL"
+  },
+  {
+   "fieldname": "config_version",
+   "fieldtype": "Link",
+   "label": "\u7248\u672c",
+   "options": "AC_CashFlow_Config",
+   "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-08-08 16:50:18.752812",
+ "modified": "2024-08-14 23:24:16.311741",
  "modified_by": "Administrator",
  "module": "AccountingForChina",
  "name": "AC_CashFlow",
