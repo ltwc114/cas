@@ -1,13 +1,15 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "field:company",
+ "autoname": "format:{company}-{version}",
  "creation": "2024-08-04 23:21:08.223884",
  "default_view": "List",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
   "company",
+  "column_break_mfpz",
+  "version",
   "section_break_mowg",
   "items"
  ],
@@ -18,8 +20,7 @@
    "in_list_view": 1,
    "label": "\u516c\u53f8",
    "options": "Company",
-   "reqd": 1,
-   "unique": 1
+   "reqd": 1
   },
   {
    "fieldname": "section_break_mowg",
@@ -30,15 +31,25 @@
    "fieldtype": "Table",
    "label": "\u6570\u636e\u6765\u6e90",
    "options": "AC_CashFlow_Config_Item"
+  },
+  {
+   "fieldname": "column_break_mfpz",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "version",
+   "fieldtype": "Data",
+   "label": "\u7248\u672c",
+   "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-08-04 23:21:34.146686",
+ "modified": "2024-08-14 23:25:28.902469",
  "modified_by": "Administrator",
  "module": "AccountingForChina",
  "name": "AC_CashFlow_Config",
- "naming_rule": "By fieldname",
+ "naming_rule": "Expression",
  "owner": "Administrator",
  "permissions": [
   {
