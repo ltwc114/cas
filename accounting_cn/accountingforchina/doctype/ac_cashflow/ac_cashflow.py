@@ -43,6 +43,8 @@ with gl_temp as
 		and gl.company = '{self.company}'
 		and a.account_type in ('Cash','Bank')
 	)
+    and gl.docstatus = 1
+	and gl.is_cancelled != 1
 	order by voucher_no
 ) 
 
@@ -50,8 +52,9 @@ select
 t1.voucher_no,
 t1.gl_name,
 t1.account,	
-t1.credit * t3.debit_rate as debit,
-t1.debit * t3.credit_rate as credit,
+t1.credit,
+t1.debit,
+((t1.credit - t1.debit)/t3.total2)*t3.total as total,
 t1.account_type,
 t1.posting_date,
 t1.against ,
@@ -69,14 +72,8 @@ left join
 (
 	select
 	voucher_no,
-	case when sum(case when account_type not in ('Cash','Bank') then credit else 0 end)  > 0
-	 then sum(case when account_type in ('Cash','Bank') then debit else 0 end)/sum(case when account_type not in ('Cash','Bank') then credit else 0 end)
-	 else 0
-	end as debit_rate,
-	case when sum(case when account_type not in ('Cash','Bank') then debit else 0 end)  > 0
-		then sum(case when account_type in ('Cash','Bank') then credit else 0 end)/sum(case when account_type not in ('Cash','Bank') then debit else 0 end) 
-		else 0
-	end as credit_rate
+	sum(case when account_type in ('Cash','Bank') then debit - credit else 0 end) as total,
+	sum(case when account_type not in ('Cash','Bank') then credit - debit else 0 end) as total2	
 	from gl_temp group by voucher_no
 ) t3 on t1.voucher_no = t3.voucher_no"""
 		data_list = frappe.db.sql(query_sql,as_dict=True) 
@@ -120,7 +117,7 @@ left join
 		result_df["rpt_item"] = result_df["rpt_item"].fillna("未分类报表项")
 		result_df["rate"] = result_df["rate"].fillna(1)		
 		result_df["sort_id"] = result_df["sort_id"].fillna(9999)
-		result_df["amount"] = (result_df["debit"] - result_df["credit"]) * result_df["rate"] 
+		result_df["amount"] = result_df["total"] * result_df["rate"] 
 		self.gls = []
 		for index, row in result_df.iterrows():
 			#print(row)
