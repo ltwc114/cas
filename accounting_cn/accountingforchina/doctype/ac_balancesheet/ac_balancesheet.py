@@ -18,8 +18,7 @@ class AC_BalanceSheet(Document):
         if not doc:
             frappe.throw("没有找到当前公司的报表配置!")
         end_date = get_last_day(getdate(self.report_date))
-        last_year = end_date.replace(year=end_date.year - 1)
-        start_date = last_year.replace(month=12, day=31)
+        start_date = end_date.replace(year=end_date.year, month=1, day=1)
         # print(start_date)
         acct_list = []
         for item in doc.items:
