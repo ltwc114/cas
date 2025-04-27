@@ -115,7 +115,7 @@ def get_chart(chart_template, existing_company=None):
 						if chart and json.loads(chart).get("name") == chart_template:
 							return json.loads(chart).get("tree")
 						
-		custom_path = os.path.join(bench_dir, "apps", "custom_accounts", "custom_accounts", "custom_accounts")
+		custom_path = os.path.join(bench_dir, "apps", "accounting_cn", "accounting_cn", "custom_accounts", "custom_accounts")
 		custom_folders = ("chart_of_accounts", "custom_of_accounts")
 		for custom_folder in custom_folders:
 			custom_charts_path = os.path.join(custom_path, custom_folder)
@@ -165,7 +165,7 @@ def get_charts_for_country(country, with_standard=False):
 		charts += ["Standard", "Standard with Numbers"]
 		
 	
-	custom_path = os.path.join(bench_dir, "apps", "custom_accounts", "custom_accounts", "custom_accounts")
+	custom_path = os.path.join(bench_dir, "apps", "accounting_cn", "accounting_cn", "custom_accounts", "custom_accounts")
 	custom_folders = ("chart_of_accounts", "custom_of_accounts")
 	for custom_folder in custom_folders:
 		custom_charts_path = os.path.join(custom_path, custom_folder)
