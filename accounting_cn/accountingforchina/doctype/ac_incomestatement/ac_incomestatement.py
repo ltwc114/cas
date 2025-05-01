@@ -95,3 +95,4 @@ class AC_IncomeStatement(Document):
             )
         self.refresh_time = datetime.datetime.now()
         self.save(ignore_permissions=True)
+    
