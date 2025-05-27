@@ -99,7 +99,7 @@
                         "is_group": "",
                         "root_type": "",
                         "account_number": 11231,
-                        "account_type": "Receivable"
+                        "account_type": "Payable"
                     },
                     "坏账准备_预付账款": {
                         "is_group": "",
@@ -147,13 +147,13 @@
                         "is_group": "",
                         "root_type": "",
                         "account_number": 14010,
-                        "account_type": "Stock"
+                        "account_type": "Transit"
                     },
                     "在途物资": {
                         "is_group": "",
                         "root_type": "",
                         "account_number": 14020,
-                        "account_type": "Stock"
+                        "account_type": "Transit"
                     },
                     "原材料": {
                         "is_group": "",
@@ -177,7 +177,7 @@
                         "is_group": "",
                         "root_type": "",
                         "account_number": 14060,
-                        "account_type": "Stock"
+                        "account_type": "Transit"
                     },
                     "商品进销差价": {
                         "is_group": "",
