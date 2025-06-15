@@ -5,7 +5,7 @@ import frappe
 import re
 from frappe.utils import flt
 from frappe.model.document import Document
-from zelin_ac.utils import get_ofd_xml, extract_amount
+from accounting_cn.utils import get_ofd_xml, extract_amount
 
 
 class ImportOFD(Document):
