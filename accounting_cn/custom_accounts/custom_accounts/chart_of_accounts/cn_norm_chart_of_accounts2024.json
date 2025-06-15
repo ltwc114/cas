@@ -147,13 +147,13 @@
                         "is_group": "",
                         "root_type": "",
                         "account_number": 14010,
-                        "account_type": "Transit"
+                        "account_type": "Stock"
                     },
                     "在途物资": {
                         "is_group": "",
                         "root_type": "",
                         "account_number": 14020,
-                        "account_type": "Transit"
+                        "account_type": "Stock"
                     },
                     "原材料": {
                         "is_group": "",
@@ -177,7 +177,7 @@
                         "is_group": "",
                         "root_type": "",
                         "account_number": 14060,
-                        "account_type": "Transit"
+                        "account_type": "Stock"
                     },
                     "商品进销差价": {
                         "is_group": "",
