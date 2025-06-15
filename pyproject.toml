@@ -3,7 +3,7 @@ name = "accounting_cn"
 authors = [
     { name = "json_wang", email = "sonic3k@qq.com"}
 ]
-description = "中国会计"
+description = "中国会计报表"
 requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]
