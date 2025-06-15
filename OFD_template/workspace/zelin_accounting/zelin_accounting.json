@@ -1,0 +1,48 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"DWp8EGe_KL\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Import OFD\",\"col\":3}}]",
+ "creation": "2023-12-08 10:37:07.389424",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "Zelin Accounting",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "ofd\u6a21\u677f",
+   "link_count": 0,
+   "link_to": "OFD Template",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2024-08-26 06:42:56.933458",
+ "modified_by": "fisher@abc.com",
+ "module": "Zelin Accounting",
+ "name": "Zelin Accounting",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 2.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Import OFD",
+   "link_to": "Import OFD",
+   "stats_filter": "[]",
+   "type": "DocType"
+  }
+ ],
+ "title": "Zelin Accounting"
+}
