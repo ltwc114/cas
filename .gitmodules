@@ -1,0 +1,3 @@
+[submodule "accounting_cn/OFD_template"]
+	path = accounting_cn/OFD_template
+	url  = https://gitee.com/feesow/ShudouCN
