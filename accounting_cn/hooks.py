@@ -1,4 +1,4 @@
-app_name = "ShudouCN"
+app_name = "accounting_cn"
 app_title = "AccountingForChina"
 app_publisher = "json_wang"
 app_description = "Chinese Financial Statements"
