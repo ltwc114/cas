@@ -1,7 +1,7 @@
-app_name = "accounting_cn"
+app_name = "ShudouCN"
 app_title = "AccountingForChina"
 app_publisher = "json_wang"
-app_description = "中国会计"
+app_description = "Chinese Financial Statements"
 app_email = "json_wang@qq.com"
 app_license = "agpl-3.0"
 
