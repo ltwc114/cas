@@ -1,6 +1,18 @@
 ## AccountingForChina
 
-中国会计
+基于中国会计准则的科目表及会计报表格式
+
+1、预设了三套科目表
+
+|json文件   |准则   |政策原文   |
+|---|---|---|
+|cn_cnpo_chart_of_accounts2025.json |民间非营利组织会计制度 |https://kjs.mof.gov.cn/zhengcefabu/202501/P020250207583354447746.pdf |
+|cn_norm_chart_of_accounts2024.json |企业会计准则（一般企业） |https://kjs.mof.gov.cn/zhengcefabu/201905/P020190510359607790104.pdf |
+|cn_smes_chart_of_accounts2024.json |小企业会计准则 |https://kjs.mof.gov.cn/zhengcefabu/201111/P020111118325852734144.pdf |
+
+2、安装后创建公司时，点“会计”标签页，选择按“Standard Template”创建科目表再选择对应的标准模板
+
+![输入图片说明](COA.png)
 
 #### License
 
