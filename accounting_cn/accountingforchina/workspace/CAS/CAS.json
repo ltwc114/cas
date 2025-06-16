@@ -1,6 +1,7 @@
 {
+ "app": "accounting_cn",
  "charts": [],
- "content": "[{\"id\":\"FeKfIL0AQW\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">CN financial statements</span>\",\"col\":12}},{\"id\":\"lQY2sr1YyI\",\"type\":\"card\",\"data\":{\"card_name\":\"statements\",\"col\":4}},{\"id\":\"BypkcDVPzg\",\"type\":\"card\",\"data\":{\"card_name\":\"Config\",\"col\":4}}]",
+ "content": "[{\"id\":\"FeKfIL0AQW\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">by Sonic3k</span>\",\"col\":12}},{\"id\":\"lQY2sr1YyI\",\"type\":\"card\",\"data\":{\"card_name\":\"\u62a5\u8868\",\"col\":4}},{\"id\":\"BypkcDVPzg\",\"type\":\"card\",\"data\":{\"card_name\":\"\u914d\u7f6e\",\"col\":4}},{\"id\":\"9jHBrnPUEu\",\"type\":\"paragraph\",\"data\":{\"text\":\"by Yuzelin\",\"col\":12}},{\"id\":\"AuBQfwI41F\",\"type\":\"card\",\"data\":{\"card_name\":\"\u51ed\u8bc1\",\"col\":4}}]",
  "creation": "2024-07-25 17:16:55.626789",
  "custom_blocks": [],
  "docstatus": 0,
@@ -10,12 +11,12 @@
  "idx": 0,
  "indicator_color": "green",
  "is_hidden": 0,
- "label": "CN financial statements",
+ "label": "CAS",
  "links": [
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Statements",
+   "label": "\u62a5\u8868",
    "link_count": 3,
    "link_type": "DocType",
    "onboard": 0,
@@ -24,7 +25,7 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Balance Sheet",
+   "label": "\u8d44\u4ea7\u8d1f\u503a\u8868",
    "link_count": 0,
    "link_to": "AC_BalanceSheet",
    "link_type": "DocType",
@@ -34,7 +35,7 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Income Statement",
+   "label": "\u635f\u76ca\u8868",
    "link_count": 0,
    "link_to": "AC_IncomeStatement",
    "link_type": "DocType",
@@ -44,7 +45,7 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Cash Flow Statement",
+   "label": "\u73b0\u91d1\u6d41\u91cf\u8868",
    "link_count": 0,
    "link_to": "AC_CashFlow",
    "link_type": "DocType",
@@ -54,7 +55,7 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Config",
+   "label": "\u914d\u7f6e",
    "link_count": 3,
    "link_type": "DocType",
    "onboard": 0,
@@ -63,7 +64,7 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Balance Sheet Config",
+   "label": "\u8d44\u4ea7\u8d1f\u503a\u8868\u914d\u7f6e",
    "link_count": 0,
    "link_to": "AC_BalanceSheet_Config",
    "link_type": "DocType",
@@ -73,7 +74,7 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Income Statement Config",
+   "label": "\u635f\u76ca\u8868\u914d\u7f6e",
    "link_count": 0,
    "link_to": "AC_IncomeStatement_Config",
    "link_type": "DocType",
@@ -83,18 +84,47 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Cash Flow Statement Config",
+   "label": "\u73b0\u91d1\u6d41\u91cf\u8868\u914d\u7f6e",
    "link_count": 0,
    "link_to": "AC_CashFlow_Config",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u51ed\u8bc1",
+   "link_count": 2,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u7535\u5b50\u51ed\u8bc1\u6a21\u677f",
+   "link_count": 0,
+   "link_to": "OFD Template",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "\u7535\u5b50\u51ed\u8bc1\u5bfc\u5165",
+   "link_count": 0,
+   "link_to": "Import OFD",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
- "modified": "2024-08-04 23:43:08.653880",
+ "modified": "2025-06-16 22:50:39.195738",
  "modified_by": "Administrator",
  "module": "AccountingForChina",
- "name": "CN financial statements",
+ "name": "CAS",
  "number_cards": [],
  "owner": "Administrator",
  "parent_page": "",
@@ -103,5 +133,6 @@
  "roles": [],
  "sequence_id": 45.0,
  "shortcuts": [],
- "title": "CN financial statements"
+ "title": "CAS",
+ "type": "Workspace"
 }
