@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"FeKfIL0AQW\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">CN financial statements</span>\",\"col\":12}},{\"id\":\"lQY2sr1YyI\",\"type\":\"card\",\"data\":{\"card_name\":\"statements\",\"col\":4}},{\"id\":\"BypkcDVPzg\",\"type\":\"card\",\"data\":{\"card_name\":\"Config",\"col\":4}}]",
+ "content": "[{\"id\":\"FeKfIL0AQW\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">CN financial statements</span>\",\"col\":12}},{\"id\":\"lQY2sr1YyI\",\"type\":\"card\",\"data\":{\"card_name\":\"statements\",\"col\":4}},{\"id\":\"BypkcDVPzg\",\"type\":\"card\",\"data\":{\"card_name\":\"Config\",\"col\":4}}]",
  "creation": "2024-07-25 17:16:55.626789",
  "custom_blocks": [],
  "docstatus": 0,
