@@ -1,7 +1,6 @@
 {
- "app": "accounting_cn",
  "charts": [],
- "content": "[{\"id\":\"FeKfIL0AQW\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">by Sonic3k</span>\",\"col\":12}},{\"id\":\"lQY2sr1YyI\",\"type\":\"card\",\"data\":{\"card_name\":\"\u62a5\u8868\",\"col\":4}},{\"id\":\"BypkcDVPzg\",\"type\":\"card\",\"data\":{\"card_name\":\"\u914d\u7f6e\",\"col\":4}},{\"id\":\"9jHBrnPUEu\",\"type\":\"paragraph\",\"data\":{\"text\":\"by Yuzelin\",\"col\":12}},{\"id\":\"AuBQfwI41F\",\"type\":\"card\",\"data\":{\"card_name\":\"\u51ed\u8bc1\",\"col\":4}}]",
+ "content": "[{\"id\":\"FeKfIL0AQW\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">\u4e2d\u56fd\u4f1a\u8ba1</span>\",\"col\":12}},{\"id\":\"lQY2sr1YyI\",\"type\":\"card\",\"data\":{\"card_name\":\"\u62a5\u8868\",\"col\":4}},{\"id\":\"BypkcDVPzg\",\"type\":\"card\",\"data\":{\"card_name\":\"\u914d\u7f6e\",\"col\":4}}]",
  "creation": "2024-07-25 17:16:55.626789",
  "custom_blocks": [],
  "docstatus": 0,
@@ -11,7 +10,7 @@
  "idx": 0,
  "indicator_color": "green",
  "is_hidden": 0,
- "label": "CAS",
+ "label": "\u4e2d\u56fd\u4f1a\u8ba1",
  "links": [
   {
    "hidden": 0,
@@ -90,41 +89,12 @@
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "\u51ed\u8bc1",
-   "link_count": 2,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "\u7535\u5b50\u51ed\u8bc1\u6a21\u677f",
-   "link_count": 0,
-   "link_to": "OFD Template",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "\u7535\u5b50\u51ed\u8bc1\u5bfc\u5165",
-   "link_count": 0,
-   "link_to": "Import OFD",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
   }
  ],
- "modified": "2025-06-16 22:50:39.195738",
+ "modified": "2024-08-04 23:43:08.653880",
  "modified_by": "Administrator",
  "module": "AccountingForChina",
- "name": "CAS",
+ "name": "\u4e2d\u56fd\u4f1a\u8ba1",
  "number_cards": [],
  "owner": "Administrator",
  "parent_page": "",
@@ -133,6 +103,5 @@
  "roles": [],
  "sequence_id": 45.0,
  "shortcuts": [],
- "title": "CAS",
- "type": "Workspace"
+ "title": "\u4e2d\u56fd\u4f1a\u8ba1"
 }
