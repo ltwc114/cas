@@ -1,14 +1,10 @@
-// Copyright (c) 2024, json_wang and contributors
-// For license information, please see license.txt
-
-frappe.ui.form.on("AC_BalanceSheet_Config", {
-	refresh(frm) {
-        frm.set_query("acct", "items", function (doc, cdt, cdn) {            
-            return {
-                "filters": {
-                    "company": ["=",frm.doc.company]
-                }
-            };
-        });
-	},
+frappe.ui.form.on('AC_BalanceSheet_Config', {
+    refresh: function(frm) {
+        // 添加导入示例数据按钮
+        if (!frm.doc.items || frm.doc.items.length === 0) {
+            frm.add_custom_button('配置报税格式', function() {
+                frm.call('import_example_data');
+            });
+        }
+    }
 });
