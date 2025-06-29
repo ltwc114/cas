@@ -14,6 +14,16 @@
 
 ![输入图片说明](COA.png)
 
+### 预设报表格式启用方式：
+①/app/ac_balancesheet_config/new-ac_balancesheet
+[版本]输入NORM或SMES（即公司科目表对应的一般企业会计准则或小企业会计准则）
+点【配置税务格式】, 关闭(❎)Message弹窗
+②/app/ac_balancesheet/new-ac_balancesheet
+选择公司、报告日期、版本
+点【生成报表】, 关闭(❎)Message弹窗
+③点 CAS > AC_BalanceSheet链接即可查看
+
+
 3、事项会计：通过Journal Entry Template配置主要事项核算分录模板（优化计划A）
 
 4、日清日结：通过导入银行交易明细、全量发票明细自动生成结算日报（优化计划B）
