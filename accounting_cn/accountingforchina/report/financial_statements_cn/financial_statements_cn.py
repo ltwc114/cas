@@ -4,44 +4,74 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate, add_months, add_years, get_last_day
 from erpnext.accounts.report.financial_statements import get_period_list
-from typing import Dict, List, Optional, Any, Union
+from typing import Dict, List, Optional, Any, Tuple
 
 class FinancialStatementsCN:
-    REPORT_TYPE_BALANCE_SHEET = "Balance Sheet"
-    REPORT_TYPE_PROFIT_LOSS = "Profit and Loss"
-    COMPARISON_TYPE_LAST_YEAR = "Last Year"
-    COMPARISON_TYPE_BUDGET = "budget"
-    def __init__(self, filters=None):
-        if not frappe.has_permission("GL Entry"):
-            frappe.throw(_("You do not have permission to view financial data"))
-        self.filters = frappe._dict(filters or {})
-        # 验证必要参数
-        required_fields = ["company", "from_date", "to_date"]
-        for field in required_fields:
-            if not self.filters.get(field):
-                frappe.throw(_(f"{field} is required for financial statements"))
+    """企业财务报表生成器（支持多版本对比）"""
+    
+    REPORT_TYPES = {
+        "balance_sheet": "Balance Sheet",
+        "profit_loss": "Profit and Loss"
+    }
+    COMPARISON_TYPES = {
+        "last_year": "Previous Year",
+        "budget": "Budget"
+    }
+    
+    def __init__(self, filters: dict = None):
+        self.validate_permissions()
+        self.filters = self.normalize_filters(filters)
+        self.init_properties()
         
-        # 初始化其他属性
+    def validate_permissions(self):
+        """验证用户权限"""
+        if not frappe.has_permission("GL Entry", "read"):
+            frappe.throw(_("You do not have permission to view financial data"))
+            
+    def normalize_filters(self, filters: dict) -> dict:
+        """标准化过滤参数"""
+        defaults = {
+            "report_type": self.REPORT_TYPES.get("balance_sheet"),
+            "comparison_type": None,
+            "phase_by_month": False,
+            "show_by_group": False,
+            "layout": "vertical"
+        }
+        return {**defaults, **(filters or {})}
+    
+    def init_properties(self):
+        """初始化属性"""
         self.columns = []
         self.data = []
-        self.report_type = self.filters.get("report_type") or self.REPORT_TYPE_BALANCE_SHEET
+        self.report_type = self.filters["report_type"]
         self.comparison_type = self.filters.get("comparison_type")
-        self.phase_months = self.filters.get("phase_by_month") == "Yes"
-        self.under_group = self.filters.get("show_by_group") == "Yes"
-        self.horizontal = self.filters.get("layout") == "Horizontal"
-
-    def _init_columns(self):
-        self.columns = []
-        self._add_base_columns()
+        self.phase_months = self.filters["phase_by_month"]
+        self.group_by_subsidiary = self.filters["show_by_group"]
+        self.horizontal_layout = self.filters["layout"] == "horizontal"
+        
+    def run(self) -> Tuple[List[dict], List[dict]]:
+        """执行报表生成"""
+        self.prepare_columns()
+        self.fetch_data()
+        self.calculate_totals()
+        return self.columns, self.data
+    
+    def prepare_columns(self):
+        """准备报表列"""
+        self.columns = self.get_base_columns()
+        
         if self.comparison_type:
-            self._add_comparison_columns()
+            self.add_comparison_columns()
+            
         if self.phase_months:
-            self._add_monthly_columns()
-        if self.under_group:
-            self._add_subsidiary_columns()
-
-    def _add_base_columns(self):
-        self.columns.extend([
+            self.add_monthly_columns()
+            
+        if self.group_by_subsidiary:
+            self.add_subsidiary_columns()
+            
+    def get_base_columns(self) -> List[dict]:
+        """获取基础列"""
+        return [
             {
                 "label": _("Account"),
                 "fieldname": "account",
@@ -56,10 +86,11 @@ class FinancialStatementsCN:
                 "options": "company_currency",
                 "width": 150
             }
-        ])
-
-    def _add_comparison_columns(self):
-        compare_label = _("Previous Year") if self.comparison_type == self.COMPARISON_TYPE_LAST_YEAR else _("Budget")
+        ]
+    
+    def add_comparison_columns(self):
+        """添加对比列"""
+        compare_label = self.COMPARISON_TYPES.get(self.comparison_type, "")
         self.columns.extend([
             {
                 "label": compare_label,
@@ -82,295 +113,176 @@ class FinancialStatementsCN:
                 "width": 100
             }
         ])
-
-    def run(self):
-        self.get_columns()
-        self.get_data()
-        return self.columns, self.data
-
-    def get_columns(self):
-        self.columns = [
-            {
-                "label": _("Account"),
-                "fieldname": "account",
-                "fieldtype": "Link",
-                "options": "Account",
-                "width": 300
+    
+    def fetch_data(self):
+        """获取财务报表数据"""
+        self.accounts = self.get_filtered_accounts()
+        self.gl_entries = self.get_gl_entries()
+        self.monthly_data = self.get_monthly_gl_entries() if self.phase_months else {}
+        self.subsidiary_data = self.get_subsidiary_gl_entries() if self.group_by_subsidiary else {}
+        
+        for account in self.accounts:
+            self.process_account(account)
+            
+    def get_filtered_accounts(self) -> List[dict]:
+        """获取过滤后的科目"""
+        return frappe.get_all(
+            "Account",
+            filters={
+                "company": self.filters["company"],
+                "report_type": self.report_type
             },
-            {
-                "label": _("Balance"),
-                "fieldname": "balance",
-                "fieldtype": "Currency",
-                "options": "company_currency",
-                "width": 150
-            }
-        ]
-
-        # 添加对比列
-        if self.comparison_type:
-            compare_label = _("Previous Year") if self.comparison_type == "Last Year" else _("Budget")
-            self.columns.extend([
-                {
-                    "label": compare_label,
-                    "fieldname": "compare_balance",
-                    "fieldtype": "Currency",
-                    "options": "company_currency",
-                    "width": 150
-                },
-                {
-                    "label": _("Change"),
-                    "fieldname": "change",
-                    "fieldtype": "Currency",
-                    "options": "company_currency",
-                    "width": 150
-                },
-                {
-                    "label": _("% Change"),
-                    "fieldname": "percent_change",
-                    "fieldtype": "Percent",
-                    "width": 100
-                }
-            ])
-
-        # 添加月度分解列
-        if self.phase_months:
-            to_date = getdate(self.filters.get("to_date") or getdate())
-            for i in range(1, to_date.month + 1):
-                month_name = _(getdate(f"{to_date.year}-{i}-01").strftime("%B"))
-                self.columns.append({
-                    "label": month_name,
-                    "fieldname": f"month_{i}",
-                    "fieldtype": "Currency",
-                    "options": "company_currency",
-                    "width": 100
-                })
-
-        # 添加子公司分解列
-        if self.under_group:
-            subsidiaries = self.get_subsidiaries()
-            for company in subsidiaries:
-                self.columns.append({
-                    "label": company.name,
-                    "fieldname": f"company_{company.name}",
-                    "fieldtype": "Currency",
-                    "options": "company_currency",
-                    "width": 120
-                })
-
-    def get_data(self):
-        # 获取基础数据
-        company = self.filters.get("company")
-        from_date = self.filters.get("from_date")
-        to_date = self.filters.get("to_date")
-        
-        if not company or not from_date or not to_date:
-            frappe.throw(_("Company, From Date and To Date are required"))
-        
-        # 获取账户列表
-        accounts = self.get_accounts()
-        
-        # 获取余额数据
-        gl_entries = self.get_gl_entries(company, from_date, to_date)
-        
-        # 预计算月度数据
-        monthly_data = {}
-        if self.phase_months:
-            monthly_data = self.get_monthly_data(company, from_date, to_date)
-        
-        # 预计算子公司数据
-        subsidiary_data = {}
-        if self.under_group:
-            subsidiaries = self.get_subsidiaries()
-            for subsidiary in subsidiaries:
-                subsidiary_data[subsidiary.name] = self.get_gl_entries(subsidiary.name, from_date, to_date)
-        
-        # 构建报表数据
-        for account in accounts:
-            account_data = {
-                "account": account.name,
-                "account_name": account.account_name,
-                "parent_account": account.parent_account,
-                "is_group": account.is_group,
-                "balance": 0.0
-            }
-            
-            # 计算账户余额
-            for entry in gl_entries.get(account.name, []):
-                account_data["balance"] += flt(entry.debit) - flt(entry.credit)
-            
-            # 添加对比数据
-            if self.comparison_type:
-                compare_balance = self.get_comparison_data(account.name, company, from_date, to_date)
-                account_data["compare_balance"] = compare_balance
-                account_data["change"] = account_data["balance"] - compare_balance
-                
-                if compare_balance:
-                    account_data["percent_change"] = (account_data["change"] / compare_balance) * 100
-            
-            # 添加月度分解数据
-            if self.phase_months and account.name in monthly_data:
-                for i in range(1, 13):
-                    if i <= getdate(to_date).month:
-                        account_data[f"month_{i}"] = monthly_data[account.name].get(i, 0.0)
-            
-            # 添加子公司分解数据
-            if self.under_group:
-                for subsidiary in subsidiary_data:
-                    balance = 0.0
-                    for entry in subsidiary_data[subsidiary].get(account.name, []):
-                        balance += flt(entry.debit) - flt(entry.credit)
-                    account_data[f"company_{subsidiary}"] = balance
-            
-            self.data.append(account_data)
-        
-        # 计算合计行
-        self.add_total_row()
-
-    def get_accounts(self):
-        # 获取账户树
-        accounts = frappe.get_all("Account", 
-            filters={"company": self.filters.get("company")},
-            fields=["name", "account_name", "parent_account", "is_group", "report_type", "root_type"],
+            fields=["name", "account_name", "parent_account", "is_group", "root_type"],
             order_by="lft"
         )
-        
-        # 根据报表类型过滤账户
-        if self.report_type == "Balance Sheet":
-            return [a for a in accounts if a.report_type == "Balance Sheet"]
-        elif self.report_type == "Profit and Loss":
-            return [a for a in accounts if a.report_type == "Profit and Loss"]
-        else:
-            return accounts
-
-#    def get_gl_entries(self, company, from_date, to_date):
-    def get_gl_entries(self, company: str, from_date: str, to_date: str) -> Dict[str, List[Dict]]:
-        try:
-        cache_key = (company, from_date, to_date)
-        if not hasattr(self, '_gl_entry_cache'):
-            self._gl_entry_cache = {}
-        if cache_key not in self._gl_entry_cache:
-            entries = frappe.get_list("GL Entry",
-                filters={
-                    "company": company,
-                    "posting_date": ["between", [from_date, to_date]]
-                },
-                fields=["account", "debit", "credit", "posting_date"],
-                as_list=False
-            )
-            self._gl_entry_cache[cache_key] = grouped_entries
-        return self._gl_entry_cache[cache_key] 
-        except Exception as e:
-            frappe.log_error(f"Error fetching GL Entries: {str(e)}")
-            frappe.throw(_("An error occurred while fetching financial data"))
-
-        # 按账户分组
-        grouped_entries = {}
-        for entry in entries:
-            if entry.account not in grouped_entries:
-                grouped_entries[entry.account] = []
-            grouped_entries[entry.account].append(entry)
-        
-        return grouped_entries
-
-    def get_comparison_data(self, account, company, from_date, to_date):
-        # 获取对比数据（去年或预算）
-        if self.comparison_type == "Last Year":
-            prev_from_date = add_years(from_date, -1)
-            prev_to_date = add_years(to_date, -1)
+    
+    def get_gl_entries(self) -> dict:
+        """获取总账分录"""
+        cache_key = (self.filters["company"], self.filters["from_date"], self.filters["to_date"])
+        if not hasattr(self, "_gl_cache"):
+            self._gl_cache = {}
             
-            # 使用frappe.db.get_list替代直接SQL查询
-            entries = frappe.get_list("GL Entry",
+        if cache_key not in self._gl_cache:
+            self._gl_cache[cache_key] = frappe.get_all(
+                "GL Entry",
                 filters={
-                    "account": account,
-                    "company": company,
-                    "posting_date": ["between", [prev_from_date, prev_to_date]]
+                    "company": self.filters["company"],
+                    "posting_date": ["between", [self.filters["from_date"], self.filters["to_date"]]]
                 },
                 fields=["account", "debit", "credit"],
-                as_list=False
+                as_dict=True
             )
             
-            balance = 0.0
-            for entry in entries:
-                balance += flt(entry.debit) - flt(entry.credit)
-            return balance
-        
-        elif self.comparison_type == "budget":
-            # 使用frappe.db.get_list替代直接SQL查询
-            budget_data = frappe.get_list("Budget Detail",
-                filters={
-                    "parenttype": "Budget",
-                    "account": account,
-                    "fiscal_year": self.filters.get("fiscal_year"),
-                    "company": company
-                },
-                fields=["budget_amount"],
-                as_list=False
-            )
-            
-            return sum([flt(item.budget_amount) for item in budget_data])
-        
-        return 0.0
-
-    def get_monthly_data(self, company, from_date, to_date):
-        # 获取整个期间的数据一次性
-        entries = frappe.get_list("GL Entry",
-            filters={
-                "company": company,
-                "posting_date": ["between", [from_date, to_date]]
-            },
-            fields=["account", "debit", "credit", "posting_date"],
-            as_list=False
-        )
-        
-        monthly_data = {}
-        for entry in entries:
-            month = getdate(entry.posting_date).month
-            if entry.account not in monthly_data:
-                monthly_data[entry.account] = {i: 0.0 for i in range(1, 13)}
-            monthly_data[entry.account][month] += flt(entry.debit) - flt(entry.credit)
-        
-        return monthly_data
-
-    def get_subsidiaries(self):
-        # 获取子公司列表
-        parent_company = self.filters.get("company")
-        return frappe.get_all("Company", 
-            filters={"parent_company": parent_company},
-            fields=["name", "company_name"]
-        )
-
-    def add_total_row(self):
-        """
-        在报表末尾添加总计行，包含所有账户余额的总和。
-        如果启用了对比、月度分解或子公司分解，也会计算相应的总计。
-        """
-        if not self.data:
-            return
-            
-        total_row = {
-            "account": _("Total"),
-            "account_name": _("Total"),
-            "is_group": 1,
-            "balance": sum(flt(d.get("balance", 0)) for d in self.data)
+        return self._gl_cache[cache_key]
+    
+    def process_account(self, account: dict):
+        """处理单个科目数据"""
+        account_data = {
+            "account": account.name,
+            "account_name": account.account_name,
+            "parent_account": account.parent_account,
+            "is_group": account.is_group,
+            "balance": self.calculate_balance(account.name),
+            "compare_balance": self.get_comparison_balance(account.name),
+            "change": self.calculate_change(account.name),
+            "percent_change": self.calculate_percent_change(account.name)
         }
         
-        if self.comparison_type:
-            total_row["compare_balance"] = sum([flt(d.get("compare_balance", 0)) for d in self.data])
-            total_row["change"] = total_row["balance"] - total_row["compare_balance"]
-            
-            if total_row["compare_balance"]:
-                total_row["percent_change"] = (total_row["change"] / total_row["compare_balance"]) * 100
-        
         if self.phase_months:
-            for i in range(1, 13):
-                total_row[f"month_{i}"] = sum([flt(d.get(f"month_{i}", 0)) for d in self.data])
+            account_data.update(self.get_monthly_balances(account.name))
+            
+        if self.group_by_subsidiary:
+            account_data.update(self.get_subsidiary_balances(account.name))
+            
+        self.data.append(account_data)
         
-        if self.under_group:
-            subsidiaries = self.get_subsidiaries()
-            for subsidiary in subsidiaries:
-                total_row[f"company_{subsidiary.name}"] = sum([flt(d.get(f"company_{subsidiary.name}", 0)) for d in self.data])
-        
+    def calculate_balance(self, account: str) -> float:
+        """计算科目余额"""
+        return sum(flt(entry.debit) - flt(entry.credit) for entry in self.gl_entries.get(account, []))
+    
+    def get_comparison_balance(self, account: str) -> float:
+        """获取对比期余额"""
+        if self.comparison_type == "last_year":
+            date_range = self.get_last_year_date_range()
+        elif self.comparison_type == "budget":
+            date_range = None
+            budget_amount = self.get_budget_amount(account)
+            
+        if date_range:
+            return self.calculate_balance_for_period(account, date_range)
+        elif budget_amount is not None:
+            return budget_amount
+        return 0.0
+    
+    def get_last_year_date_range(self) -> Tuple[str, str]:
+        """获取去年日期范围"""
+        from_date = add_years(self.filters["from_date"], -1)
+        to_date = add_years(self.filters["to_date"], -1)
+        return from_date, to_date
+    
+    def calculate_balance_for_period(self, account: str, date_range: Tuple[str, str]) -> float:
+        """计算指定期间的科目余额"""
+        entries = frappe.get_all(
+            "GL Entry",
+            filters={
+                "account": account,
+                "company": self.filters["company"],
+                "posting_date": ["between", date_range]
+            },
+            fields=["debit", "credit"],
+            as_dict=True
+        )
+        return sum(flt(entry.debit) - flt(entry.credit) for entry in entries)
+    
+    def get_budget_amount(self, account: str) -> Optional[float]:
+        """获取预算金额"""
+        budget = frappe.get_value(
+            "Budget Detail",
+            {
+                "account": account,
+                "fiscal_year": self.filters["fiscal_year"],
+                "company": self.filters["company"]
+            },
+            "budget_amount"
+        )
+        return flt(budget) if budget else None
+    
+    def calculate_change(self, account: str) -> float:
+        """计算变动金额"""
+        compare = self.data[-1].get("compare_balance")  # 假设最后一个为对比数据
+        return self.data[-1]["balance"] - compare if compare else 0.0
+    
+    def calculate_percent_change(self, account: str) -> float:
+        """计算变动百分比"""
+        compare = self.data[-1].get("compare_balance")
+        return (self.data[-1]["balance"] / compare - 1) * 100 if compare else 0.0
+    
+    def get_monthly_balances(self, account: str) -> dict:
+        """获取月度余额"""
+        return {
+            f"month_{i}": sum(
+                flt(entry.debit) - flt(entry.credit)
+                for entry in self.monthly_data.get(account, [])
+                if getdate(entry.posting_date).month == i
+            ) for i in range(1, 13)
+        }
+    
+    def get_subsidiary_balances(self, account: str) -> dict:
+        """获取子公司余额"""
+        return {
+            f"company_{subsidiary}": sum(
+                flt(entry.debit) - flt(entry.credit)
+                for entry in self.subsidiary_data.get(subsidiary, [])
+                if entry.account == account
+            ) for subsidiary in self.subsidiary_data
+        }
+    
+    def calculate_totals(self):
+        """计算总计行"""
+        total_row = self.create_total_row(_("Total"))
         self.data.append(total_row)
+        
+        if self.comparison_type:
+            compare_total = self.create_total_row(_("Comparison Total"))
+            self.data.append(compare_total)
+            
+        if self.group_by_subsidiary:
+            group_total = self.create_total_row(_("Group Total"))
+            self.data.append(group_total)
+            
+    def create_total_row(self, label: str) -> dict:
+        """创建总计行"""
+        total = {
+            "account": label,
+            "account_name": label,
+            "is_group": 1,
+            "balance": sum(flt(d["balance"]) for d in self.data),
+            "compare_balance": sum(flt(d["compare_balance"]) for d in self.data),
+            "change": sum(flt(d["change"]) for d in self.data),
+            "percent_change": sum(flt(d["percent_change"]) for d in self.data)
+        }
+        return total
 
-def execute(filters=None):
+def execute(filters: dict = None) -> Tuple[List[dict], List[dict]]:
+    """执行入口"""
     return FinancialStatementsCN(filters).run()
