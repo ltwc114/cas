@@ -1,73 +1,79 @@
 {
+    "doctype": "Report",
     "name": "Financial Statements CN",
+    "module": "AccountingForChina",
     "report_type": "Query Report",
-    "is_standard": "No",
     "ref_doctype": "GL Entry",
-    "prepared_by": "ShudouCN",
-    "description": "Enhanced Financial Statements with Chinese Features",
+    "is_standard": "Yes",
+    "disabled": 0,
+    "query": "accounting_cn.accountingforchina.report.financial_statements_cn.financial_statements_cn.execute",
     "filters": [
         {
             "fieldname": "company",
             "label": "Company",
             "fieldtype": "Link",
             "options": "Company",
-            "default": "",
-            "reqd": 1
+            "reqd": 1,
+            "default": "__default"
+        },
+        {
+            "fieldname": "report_type",
+            "label": "Report Type",
+            "fieldtype": "Select",
+            "options": "Balance Sheet\nProfit and Loss\nCash Flow",
+            "default": "Balance Sheet"
         },
         {
             "fieldname": "from_date",
             "label": "From Date",
             "fieldtype": "Date",
-            "default": "",
-            "reqd": 1
+            "reqd": 1,
+            "default": "=frappe.datetime.year_start()"
         },
         {
             "fieldname": "to_date",
             "label": "To Date",
             "fieldtype": "Date",
-            "default": "",
-            "reqd": 1
+            "reqd": 1,
+            "default": "=frappe.datetime.get_today()"
         },
         {
-            "fieldname": "periodicity",
-            "label": "Periodicity",
-            "fieldtype": "Select",
-            "options": "Monthly\nQuarterly\nYearly",
-            "default": "Monthly"
+            "fieldname": "fiscal_year",
+            "label": "Fiscal Year",
+            "fieldtype": "Link",
+            "options": "Fiscal Year",
+            "reqd": 1,
+            "default": "=frappe.defaults.get_user_default('fiscal_year')"
         },
         {
             "fieldname": "compared",
             "label": "Compared",
             "fieldtype": "Select",
-            "options": "\nLast Year\nbudget",
-            "default": ""
+            "options": "None\nLast Year\nBudget",
+            "default": "None"
         },
         {
             "fieldname": "phasing",
             "label": "Phasing",
-            "fieldtype": "Select",
-            "options": "No\nYes",
-            "default": "No"
+            "fieldtype": "Check",
+            "default": 0
         },
         {
             "fieldname": "under_group",
             "label": "Under Group",
-            "fieldtype": "Select",
-            "options": "No\nYes",
-            "default": "No"
+            "fieldtype": "Check",
+            "default": 0
         },
         {
             "fieldname": "horizontal",
             "label": "Horizontal",
-            "fieldtype": "Select",
-            "options": "No\nYes",
-            "default": "No",
-            "hidden": 1
+            "fieldtype": "Check",
+            "default": 0
         }
     ],
     "columns": [
         {
-            "fieldname": "account_name",
+            "fieldname": "account",
             "label": "Account",
             "fieldtype": "Link",
             "options": "Account",
@@ -77,11 +83,7 @@
             "fieldname": "balance",
             "label": "Balance",
             "fieldtype": "Currency",
-            "options": "company_currency",
             "width": 150
         }
-    ],
-    "sort_by": "account",
-    "sort_order": "Asc",
-    "doctype": "Report"
-}    
+    ]
+}
