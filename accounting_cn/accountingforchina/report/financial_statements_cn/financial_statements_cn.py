@@ -4,17 +4,80 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate, add_months, add_years, get_last_day
 from erpnext.accounts.report.financial_statements import get_period_list
+from typing import Dict, List, Optional, Any, Union
 
 class FinancialStatementsCN:
     def __init__(self, filters=None):
+        if not frappe.has_permission("GL Entry"):
+            frappe.throw(_("You do not have permission to view financial data"))
         self.filters = frappe._dict(filters or {})
+        # 验证必要参数
+        required_fields = ["company", "from_date", "to_date"]
+        for field in required_fields:
+            if not self.filters.get(field):
+                frappe.throw(_(f"{field} is required for financial statements"))
+        
+        # 初始化其他属性
         self.columns = []
         self.data = []
-        self.report_type = self.filters.get("report_type") or "Balance Sheet"
-        self.comparison_type = self.filters.get("compared")
-        self.phase_months = self.filters.get("phasing") == "Yes"
-        self.under_group = self.filters.get("under_group") == "Yes"
-        self.horizontal = self.filters.get("horizontal") == "Yes"
+        self.report_type = self.filters.get("report_type") or self.REPORT_TYPE_BALANCE_SHEET
+        self.comparison_type = self.filters.get("comparison_type")
+        self.phase_months = self.filters.get("phase_by_month") == "Yes"
+        self.under_group = self.filters.get("show_by_group") == "Yes"
+        self.horizontal = self.filters.get("layout") == "Horizontal"
+
+    def _init_columns(self):
+        self.columns = []
+        self._add_base_columns()
+        if self.comparison_type:
+            self._add_comparison_columns()
+        if self.phase_months:
+            self._add_monthly_columns()
+        if self.under_group:
+            self._add_subsidiary_columns()
+
+    def _add_base_columns(self):
+        self.columns.extend([
+            {
+                "label": _("Account"),
+                "fieldname": "account",
+                "fieldtype": "Link",
+                "options": "Account",
+                "width": 300
+            },
+            {
+                "label": _("Balance"),
+                "fieldname": "balance",
+                "fieldtype": "Currency",
+                "options": "company_currency",
+                "width": 150
+            }
+        ])
+
+    def _add_comparison_columns(self):
+        compare_label = _("Previous Year") if self.comparison_type == self.COMPARISON_TYPE_LAST_YEAR else _("Budget")
+        self.columns.extend([
+            {
+                "label": compare_label,
+                "fieldname": "compare_balance",
+                "fieldtype": "Currency",
+                "options": "company_currency",
+                "width": 150
+            },
+            {
+                "label": _("Change"),
+                "fieldname": "change",
+                "fieldtype": "Currency",
+                "options": "company_currency",
+                "width": 150
+            },
+            {
+                "label": _("% Change"),
+                "fieldname": "percent_change",
+                "fieldtype": "Percent",
+                "width": 100
+            }
+        ])
 
     def run(self):
         self.get_columns()
@@ -175,17 +238,27 @@ class FinancialStatementsCN:
         else:
             return accounts
 
-    def get_gl_entries(self, company, from_date, to_date):
-        # 使用frappe.db.get_list替代直接SQL查询
-        entries = frappe.get_list("GL Entry",
-            filters={
-                "company": company,
-                "posting_date": ["between", [from_date, to_date]]
-            },
-            fields=["account", "debit", "credit", "posting_date"],
-            as_list=False
-        )
-        
+#    def get_gl_entries(self, company, from_date, to_date):
+    def get_gl_entries(self, company: str, from_date: str, to_date: str) -> Dict[str, List[Dict]]:
+        try:
+        cache_key = (company, from_date, to_date)
+        if not hasattr(self, '_gl_entry_cache'):
+            self._gl_entry_cache = {}
+        if cache_key not in self._gl_entry_cache:
+            entries = frappe.get_list("GL Entry",
+                filters={
+                    "company": company,
+                    "posting_date": ["between", [from_date, to_date]]
+                },
+                fields=["account", "debit", "credit", "posting_date"],
+                as_list=False
+            )
+            self._gl_entry_cache[cache_key] = grouped_entries
+        return self._gl_entry_cache[cache_key] 
+        except Exception as e:
+            frappe.log_error(f"Error fetching GL Entries: {str(e)}")
+            frappe.throw(_("An error occurred while fetching financial data"))
+
         # 按账户分组
         grouped_entries = {}
         for entry in entries:
@@ -235,29 +308,22 @@ class FinancialStatementsCN:
         return 0.0
 
     def get_monthly_data(self, company, from_date, to_date):
-        # 获取月度分解数据
-        monthly_data = {}
-        to_month = getdate(to_date).month
+        # 获取整个期间的数据一次性
+        entries = frappe.get_list("GL Entry",
+            filters={
+                "company": company,
+                "posting_date": ["between", [from_date, to_date]]
+            },
+            fields=["account", "debit", "credit", "posting_date"],
+            as_list=False
+        )
         
-        for month in range(1, to_month + 1):
-            month_start = f"{getdate(to_date).year}-{month}-01"
-            month_end = get_last_day(month_start)
-            
-            # 使用frappe.db.get_list替代直接SQL查询
-            entries = frappe.get_list("GL Entry",
-                filters={
-                    "company": company,
-                    "posting_date": ["between", [month_start, month_end]]
-                },
-                fields=["account", "debit", "credit"],
-                as_list=False
-            )
-            
-            # 按账户汇总月度数据
-            for entry in entries:
-                if entry.account not in monthly_data:
-                    monthly_data[entry.account] = {i: 0.0 for i in range(1, 13)}
-                monthly_data[entry.account][month] += flt(entry.debit) - flt(entry.credit)
+        monthly_data = {}
+        for entry in entries:
+            month = getdate(entry.posting_date).month
+            if entry.account not in monthly_data:
+                monthly_data[entry.account] = {i: 0.0 for i in range(1, 13)}
+            monthly_data[entry.account][month] += flt(entry.debit) - flt(entry.credit)
         
         return monthly_data
 
@@ -270,7 +336,10 @@ class FinancialStatementsCN:
         )
 
     def add_total_row(self):
-        # 添加总计行
+        """
+        在报表末尾添加总计行，包含所有账户余额的总和。
+        如果启用了对比、月度分解或子公司分解，也会计算相应的总计。
+        """
         if not self.data:
             return
             
@@ -278,7 +347,7 @@ class FinancialStatementsCN:
             "account": _("Total"),
             "account_name": _("Total"),
             "is_group": 1,
-            "balance": sum([flt(d.get("balance", 0)) for d in self.data])
+            "balance": sum(flt(d.get("balance", 0)) for d in self.data)
         }
         
         if self.comparison_type:
