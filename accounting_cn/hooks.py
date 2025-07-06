@@ -11,3 +11,14 @@ override_whitelisted_methods = {
 }
 
 required_apps = ["erpnext"]
+
+reports = [
+    {
+        "name": "Financial Statements CN",
+        "module": "AccountingForChina",
+        "doctype": "GL Entry",
+        "report_type": "Query Report",
+        "is_standard": "Yes",
+        "route": "query-report/Financial Statements CN"
+    }
+]
