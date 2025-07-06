@@ -7,6 +7,10 @@ from erpnext.accounts.report.financial_statements import get_period_list
 from typing import Dict, List, Optional, Any, Union
 
 class FinancialStatementsCN:
+    REPORT_TYPE_BALANCE_SHEET = "Balance Sheet"
+    REPORT_TYPE_PROFIT_LOSS = "Profit and Loss"
+    COMPARISON_TYPE_LAST_YEAR = "Last Year"
+    COMPARISON_TYPE_BUDGET = "budget"
     def __init__(self, filters=None):
         if not frappe.has_permission("GL Entry"):
             frappe.throw(_("You do not have permission to view financial data"))
