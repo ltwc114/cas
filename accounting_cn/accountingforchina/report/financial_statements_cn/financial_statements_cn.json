@@ -1,89 +1,89 @@
 {
-    "doctype": "Report",
-    "name": "Financial Statements CN",
-    "module": "AccountingForChina",
-    "report_type": "Query Report",
-    "ref_doctype": "GL Entry",
-    "is_standard": "Yes",
-    "disabled": 0,
-    "query": "accounting_cn.accountingforchina.report.financial_statements_cn.financial_statements_cn.execute",
-    "filters": [
-        {
-            "fieldname": "company",
-            "label": "Company",
-            "fieldtype": "Link",
-            "options": "Company",
-            "reqd": 1,
-            "default": "__default"
-        },
-        {
-            "fieldname": "report_type",
-            "label": "Report Type",
-            "fieldtype": "Select",
-            "options": "Balance Sheet\nProfit and Loss\nCash Flow",
-            "default": "Balance Sheet"
-        },
-        {
-            "fieldname": "from_date",
-            "label": "From Date",
-            "fieldtype": "Date",
-            "reqd": 1,
-            "default": "=frappe.datetime.year_start()"
-        },
-        {
-            "fieldname": "to_date",
-            "label": "To Date",
-            "fieldtype": "Date",
-            "reqd": 1,
-            "default": "=frappe.datetime.get_today()"
-        },
-        {
-            "fieldname": "fiscal_year",
-            "label": "Fiscal Year",
-            "fieldtype": "Link",
-            "options": "Fiscal Year",
-            "reqd": 1,
-            "default": "=frappe.defaults.get_user_default('fiscal_year')"
-        },
-        {
-            "fieldname": "compared",
-            "label": "Compared",
-            "fieldtype": "Select",
-            "options": "None\nLast Year\nBudget",
-            "default": "None"
-        },
-        {
-            "fieldname": "phasing",
-            "label": "Phasing",
-            "fieldtype": "Check",
-            "default": 0
-        },
-        {
-            "fieldname": "under_group",
-            "label": "Under Group",
-            "fieldtype": "Check",
-            "default": 0
-        },
-        {
-            "fieldname": "horizontal",
-            "label": "Horizontal",
-            "fieldtype": "Check",
-            "default": 0
-        }
-    ],
-    "columns": [
-        {
-            "fieldname": "account",
-            "label": "Account",
-            "fieldtype": "Link",
-            "options": "Account",
-            "width": 300
-        },
-        {
-            "fieldname": "balance",
-            "label": "Balance",
-            "fieldtype": "Currency",
-            "width": 150
-        }
-    ]
+  "doctype": "Report",
+  "name": "Financial Statements CN",
+  "module": "AccountingForChina",
+  "report_type": "Query Report",
+  "ref_doctype": "GL Entry",
+  "is_standard": "Yes",
+  "disabled": 0,
+  "query": "accounting_cn.accountingforchina.report.financial_statements_cn.financial_statements_cn.execute",
+  "filters": [
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "options": "Company",
+      "reqd": 1,
+      "default": "__default"
+    },
+    {
+      "fieldname": "report_type",
+      "label": "Report Type",
+      "fieldtype": "Select",
+      "options": "Balance Sheet\nProfit and Loss\nCash Flow",
+      "default": "Balance Sheet"
+    },
+    {
+      "fieldname": "from_date",
+      "label": "From Date",
+      "fieldtype": "Date",
+      "reqd": 1,
+      "default": "=frappe.datetime.year_start()"
+    },
+    {
+      "fieldname": "to_date",
+      "label": "To Date",
+      "fieldtype": "Date",
+      "reqd": 1,
+      "default": "=frappe.datetime.get_today()"
+    },
+    {
+      "fieldname": "fiscal_year",
+      "label": "Fiscal Year",
+      "fieldtype": "Link",
+      "options": "Fiscal Year",
+      "reqd": 1,
+      "default": "=frappe.defaults.get_user_default('fiscal_year')"
+    },
+    {
+      "fieldname": "compared",
+      "label": "Compared",
+      "fieldtype": "Select",
+      "options": "None\nLast Year\nBudget",
+      "default": "None"
+    },
+    {
+      "fieldname": "phasing",
+      "label": "Phasing",
+      "fieldtype": "Check",
+      "default": 0
+    },
+    {
+      "fieldname": "under_group",
+      "label": "Under Group",
+      "fieldtype": "Check",
+      "default": 0
+    },
+    {
+      "fieldname": "horizontal",
+      "label": "Horizontal",
+      "fieldtype": "Check",
+      "default": 0
+    }
+  ],
+  "columns": [
+    {
+      "fieldname": "account",
+      "label": "Account",
+      "fieldtype": "Link",
+      "options": "Account",
+      "width": 300
+    },
+    {
+      "fieldname": "balance",
+      "label": "Balance",
+      "fieldtype": "Currency",
+      "width": 150
+    }
+  ]
 }
