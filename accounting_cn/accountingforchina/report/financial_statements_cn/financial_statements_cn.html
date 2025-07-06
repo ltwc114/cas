@@ -1,234 +1,204 @@
-{% extends "templates/report.html" %}
+{% extends "templates/print_formats/print_format.html" %}
 
-{% block title %}{{ _(report_name) }}{% endblock %}
-
-{% block header %}
-<div class="page-header">
-    <h1>{{ _(report_name) }}</h1>
-</div>
+{% block head %}
+<style>
+    .report-header {
+        margin-bottom: 20px;
+    }
+    
+    .report-title {
+        font-size: 24px;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+    
+    .report-subtitle {
+        font-size: 16px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    
+    .report-filters {
+        margin-bottom: 20px;
+    }
+    
+    .report-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .report-table th, .report-table td {
+        border: 1px solid #ddd;
+        padding: 8px;
+    }
+    
+    .report-table th {
+        background-color: #f2f2f2;
+        text-align: left;
+    }
+    
+    .report-table tr:hover {
+        background-color: #f5f5f5;
+    }
+    
+    .group-row {
+        font-weight: bold;
+    }
+    
+    .total-row {
+        font-weight: bold;
+        border-top: 2px solid #333;
+    }
+    
+    .balance-sheet-horizontal {
+        display: flex;
+    }
+    
+    .balance-sheet-left, .balance-sheet-right {
+        flex: 1;
+        padding: 10px;
+    }
+    
+    .balance-sheet-left {
+        border-right: 1px solid #ddd;
+    }
+    
+    .text-green {
+        color: green;
+    }
+    
+    .text-red {
+        color: red;
+    }
+</style>
 {% endblock %}
 
-{% block report_content %}
-<div class="row">
-    <div class="col-sm-12">
-        <div class="report-filters">
-            <div class="row">
-                <div class="col-md-3">
-                    <div class="form-group">
-                        <label>{{ _("Company") }}</label>
-                        <select class="form-control input-sm" id="company">
-                            {% for company in companies %}
-                            <option value="{{ company.name }}" {% if company.name == filters.company %}selected{% endif %}>{{ company.name }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        <label>{{ _("From Date") }}</label>
-                        <input type="date" class="form-control input-sm" id="from_date" value="{{ filters.from_date }}">
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        <label>{{ _("To Date") }}</label>
-                        <input type="date" class="form-control input-sm" id="to_date" value="{{ filters.to_date }}">
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        <label>{{ _("Periodicity") }}</label>
-                        <select class="form-control input-sm" id="periodicity">
-                            <option value="Monthly" {% if filters.periodicity == "Monthly" %}selected{% endif %}>{{ _("Monthly") }}</option>
-                            <option value="Quarterly" {% if filters.periodicity == "Quarterly" %}selected{% endif %}>{{ _("Quarterly") }}</option>
-                            <option value="Yearly" {% if filters.periodicity == "Yearly" %}selected{% endif %}>{{ _("Yearly") }}</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-3">
-                    <div class="form-group">
-                        <label>{{ _("Compared") }}</label>
-                        <select class="form-control input-sm" id="compared">
-                            <option value="" {% if not filters.compared %}selected{% endif %}>{{ _("None") }}</option>
-                            <option value="Last Year" {% if filters.compared == "Last Year" %}selected{% endif %}>{{ _("Last Year") }}</option>
-                            <option value="budget" {% if filters.compared == "budget" %}selected{% endif %}>{{ _("Budget") }}</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        <label>{{ _("Phasing") }}</label>
-                        <select class="form-control input-sm" id="phasing">
-                            <option value="No" {% if filters.phasing != "Yes" %}selected{% endif %}>{{ _("No") }}</option>
-                            <option value="Yes" {% if filters.phasing == "Yes" %}selected{% endif %}>{{ _("Yes") }}</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="form-group">
-                        <label>{{ _("Under Group") }}</label>
-                        <select class="form-control input-sm" id="under_group">
-                            <option value="No" {% if filters.under_group != "Yes" %}selected{% endif %}>{{ _("No") }}</option>
-                            <option value="Yes" {% if filters.under_group == "Yes" %}selected{% endif %}>{{ _("Yes") }}</option>
-                        </select>
-                    </div>
-                </div>
-                {% if report_name == "Balance Sheet" %}
-                <div class="col-md-3">
-                    <div class="form-group">
-                        <label>{{ _("Horizontal") }}</label>
-                        <select class="form-control input-sm" id="horizontal">
-                            <option value="No" {% if filters.horizontal != "Yes" %}selected{% endif %}>{{ _("No") }}</option>
-                            <option value="Yes" {% if filters.horizontal == "Yes" %}selected{% endif %}>{{ _("Yes") }}</option>
-                        </select>
-                    </div>
-                </div>
-                {% endif %}
-            </div>
-            <div class="row">
-                <div class="col-md-12 text-right">
-                    <button class="btn btn-primary btn-sm" id="run-report">{{ _("Run Report") }}</button>
-                    <button class="btn btn-default btn-sm" id="export-excel">{{ _("Export to Excel") }}</button>
-                </div>
-            </div>
+{% block page_content %}
+<div class="report-header">
+    <div class="report-title">{{ _(report_name) }}</div>
+    <div class="report-subtitle">
+        {{ _("Company") }}: {{ company }}<br>
+        {{ _("Period") }}: {{ from_date }} - {{ to_date }}
+    </div>
+</div>
+
+<div class="report-filters">
+    <div class="row">
+        <div class="col-md-3">
+            <b>{{ _("Report Type") }}:</b> {{ report_type }}
+        </div>
+        <div class="col-md-3">
+            <b>{{ _("Compared") }}:</b> {{ compared or _("None") }}
+        </div>
+        <div class="col-md-3">
+            <b>{{ _("Phasing") }}:</b> {{ "Yes" if phasing else "No" }}
+        </div>
+        <div class="col-md-3">
+            <b>{{ _("Under Group") }}:</b> {{ "Yes" if under_group else "No" }}
         </div>
     </div>
 </div>
 
-<div class="row mt-4">
-    <div class="col-sm-12">
-        <div class="report-result">
-            {% if not data %}
-            <div class="empty-state text-center">
-                <p>{{ _("No records found") }}</p>
-            </div>
-            {% else %}
-                {% if horizontal_data %}
-                <!-- 横向资产负债表 -->
-                <div class="row">
-                    <div class="col-md-6">
-                        <h3>{{ _("Assets") }}</h3>
-                        <table class="table table-bordered table-condensed">
-                            <thead>
-                                <tr>
-                                    <th>{{ _("Account") }}</th>
-                                    <th class="text-right">{{ _("Balance") }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for row in horizontal_data.assets %}
-                                <tr class="{{ 'font-weight-bold' if row.account_type in ['Group', 'Total'] else '' }}">
-                                    <td>{{ row.account_name }}</td>
-                                    <td class="text-right">{{ row.balance|currency(company_currency) }}</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="col-md-6">
-                        <h3>{{ _("Liabilities and Equity") }}</h3>
-                        <table class="table table-bordered table-condensed">
-                            <thead>
-                                <tr>
-                                    <th>{{ _("Account") }}</th>
-                                    <th class="text-right">{{ _("Balance") }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for row in horizontal_data.liabilities_and_equity %}
-                                <tr class="{{ 'font-weight-bold' if row.account_type in ['Group', 'Total'] else '' }}">
-                                    <td>{{ row.account_name }}</td>
-                                    <td class="text-right">{{ row.balance|currency(company_currency) }}</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                {% else %}
-                <!-- 纵向报表 -->
-                <table class="table table-bordered table-condensed">
-                    <thead>
-                        <tr>
-                            {% for col in columns %}
-                            <th class="{{ 'text-right' if col.fieldtype == 'Currency' else '' }}">
-                                {{ _(col.label) }}
-                            </th>
-                            {% endfor %}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for row in data %}
-                        <tr class="{{ 'font-weight-bold' if row.account_type in ['Group', 'Total'] else '' }}">
-                            {% for col in columns %}
-                            <td class="{{ 'text-right' if col.fieldtype == 'Currency' else '' }}">
-                                {% if col.fieldtype == 'Link' and row.get(col.fieldname) %}
-                                <a href="#Form/{{ col.options }}/{{ row.get(col.fieldname) }}">
-                                    {{ row.get(col.fieldname) }}
-                                </a>
-                                {% elif col.fieldtype == 'Currency' and row.get(col.fieldname) is not none %}
-                                {{ row.get(col.fieldname)|currency(company_currency) }}
-                                {% else %}
-                                {{ row.get(col.fieldname) or '' }}
-                                {% endif %}
-                            </td>
-                            {% endfor %}
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-                {% endif %}
-            {% endif %}
+{% if horizontal and report_type == "Balance Sheet" %}
+    <div class="balance-sheet-horizontal">
+        <div class="balance-sheet-left">
+            <h3>{{ _("Assets") }}</h3>
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>{{ _("Account") }}</th>
+                        <th class="text-right">{{ _("Balance") }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data if row.root_type == "Asset" %}
+                    <tr class="{% if row.is_group %}group-row{% endif %} {% if loop.last %}total-row{% endif %}">
+                        <td>{{ row.account_name }}</td>
+                        <td class="text-right">{{ row.balance|currency(company_currency) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="balance-sheet-right">
+            <h3>{{ _("Liabilities and Equity") }}</h3>
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>{{ _("Account") }}</th>
+                        <th class="text-right">{{ _("Balance") }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data if row.root_type == "Liability" or row.root_type == "Equity" %}
+                    <tr class="{% if row.is_group %}group-row{% endif %} {% if loop.last %}total-row{% endif %}">
+                        <td>{{ row.account_name }}</td>
+                        <td class="text-right">{{ row.balance|currency(company_currency) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
-</div>
+{% else %}
+    <table class="report-table">
+        <thead>
+            <tr>
+                <th>{{ _("Account") }}</th>
+                <th class="text-right">{{ _("Balance") }}</th>
+                
+                {% if compared %}
+                <th class="text-right">{{ compared == "Last Year" ? _("Previous Year") : _("Budget") }}</th>
+                <th class="text-right">{{ _("Change") }}</th>
+                <th class="text-right">{{ _("% Change") }}</th>
+                {% endif %}
+                
+                {% if phasing %}
+                {% for i in range(1, to_date.month + 1) %}
+                <th class="text-right">{{ _(getdate(f"{to_date.year}-{i}-01").strftime("%B")) }}</th>
+                {% endfor %}
+                {% endif %}
+                
+                {% if under_group %}
+                {% for company in subsidiaries %}
+                <th class="text-right">{{ company.company_name }}</th>
+                {% endfor %}
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in data %}
+            <tr class="{% if row.is_group %}group-row{% endif %} {% if loop.last %}total-row{% endif %}">
+                <td>{{ row.account_name }}</td>
+                <td class="text-right">{{ row.balance|currency(company_currency) }}</td>
+                
+                {% if compared %}
+                <td class="text-right">{{ row.compare_balance|currency(company_currency) }}</td>
+                <td class="text-right">{{ row.change|currency(company_currency) }}</td>
+                <td class="text-right">
+                    {% if row.percent_change is not none %}
+                    <span class="{% if row.percent_change > 0 %}text-green{% elif row.percent_change < 0 %}text-red{% endif %}">
+                        {{ row.percent_change|round(2) }}%
+                    </span>
+                    {% endif %}
+                </td>
+                {% endif %}
+                
+                {% if phasing %}
+                {% for i in range(1, to_date.month + 1) %}
+                <td class="text-right">{{ row["month_" + i|string]|currency(company_currency) }}</td>
+                {% endfor %}
+                {% endif %}
+                
+                {% if under_group %}
+                {% for company in subsidiaries %}
+                <td class="text-right">{{ row["company_" + company.name]|currency(company_currency) }}</td>
+                {% endfor %}
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
 {% endblock %}
-
-{% block script %}
-<script>
-    frappe.ready(function() {
-        // 运行报表按钮点击事件
-        $('#run-report').click(function() {
-            var filters = {
-                company: $('#company').val(),
-                from_date: $('#from_date').val(),
-                to_date: $('#to_date').val(),
-                periodicity: $('#periodicity').val(),
-                compared: $('#compared').val(),
-                phasing: $('#phasing').val(),
-                under_group: $('#under_group').val(),
-                horizontal: $('#horizontal').val()
-            };
-            
-            // 重新加载报表
-            frappe.set_route('query-report', 'Financial Statements CN', {
-                filters: JSON.stringify(filters)
-            });
-        });
-        
-        // 导出Excel按钮点击事件
-        $('#export-excel').click(function() {
-            var filters = {
-                company: $('#company').val(),
-                from_date: $('#from_date').val(),
-                to_date: $('#to_date').val(),
-                periodicity: $('#periodicity').val(),
-                compared: $('#compared').val(),
-                phasing: $('#phasing').val(),
-                under_group: $('#under_group').val(),
-                horizontal: $('#horizontal').val()
-            };
-            
-            // 导出报表为Excel
-            frappe.export_file({
-                doctype: 'Report',
-                name: 'Financial Statements CN',
-                filters: filters,
-                format: 'Excel'
-            });
-        });
-    });
-</script>
-{% endblock %}    
