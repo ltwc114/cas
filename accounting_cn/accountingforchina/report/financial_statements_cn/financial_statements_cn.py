@@ -1,33 +1,20 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
-import copy
 import math
 import frappe
 from frappe import _
-from frappe.query_builder.functions import Sum
-from frappe.utils import add_days, add_months, cint, cstr, flt, formatdate, get_first_day, getdate
-from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
-    get_accounting_dimensions,
-    get_dimension_with_children,
+from frappe.utils import get_currency, getdate, add_years
+from erpnext.accounts.report.financial_statements import (
+    get_period_list as original_get_period_list,
+    get_data as original_get_data,
+    accumulate_values_into_parents,
+    filter_out_zero_value_rows
 )
-from erpnext.accounts.report.utils import convert_to_presentation_currency, get_currency
-from erpnext.accounts.utils import get_fiscal_year
-from erpnext.accounts.report.balance_sheet.balance_sheet import get_period_list as bs_get_period_list
-from erpnext.accounts.report.profit_and_loss_statement.profit_and_loss_statement import get_period_list as pl_get_period_list
-from erpnext.accounts.report.cash_flow.cash_flow import get_period_list as cf_get_period_list
-from erpnext.accounts.report.consolidated_financial_statement.consolidated_financial_statement import get_period_list as cfs_get_period_list
 
 def get_period_list(*args, **kwargs):
-    if kwargs.get('report_type') == 'Balance Sheet':
-        return bs_get_period_list(*args, **kwargs)
-    elif kwargs.get('report_type') == 'Profit and Loss Statement':
-        return pl_get_period_list(*args, **kwargs)
-    elif kwargs.get('report_type') == 'Cash Flow':
-        return cf_get_period_list(*args, **kwargs)
-    else:
-        return cfs_get_period_list(*args, **kwargs)
+    return original_get_period_list(*args, **kwargs)
 
-def get_columns(periodicity, period_list, accumulated_values, company, is_cash_flow=False):
+def get_columns(periodicity, period_list, accumulated_values, company, report_type, is_cash_flow=False):
     columns = []
     columns.append({
         "fieldname": "account",
@@ -37,31 +24,36 @@ def get_columns(periodicity, period_list, accumulated_values, company, is_cash_f
         "width": 300
     })
     
+    currency = get_currency(company)
+    
     for period in period_list:
+        # 当前期间列
         columns.append({
             "fieldname": period["key"],
             "label": period["label"],
             "fieldtype": "Currency",
-            "options": get_currency(company),
+            "options": currency,
             "width": 150
         })
         
-        # 添加对比列
-        if periodicity == "Yearly":
-            prev_key = f"prev_{period['key']}"
+        # 对比列定义
+        if report_type == "Balance Sheet":
+            # 资产负债表：去年年末（即去年同期的结束日期）
+            prev_key = f"prev_year_end_{period['key']}"
             prev_label = _(f"Last Year End")
-        elif periodicity == "Quarterly":
-            prev_key = f"prev_q_{period['key']}"
-            prev_label = _(f"Last Year Same Quarter")
         else:
-            prev_key = f"prev_m_{period['key']}"
-            prev_label = _(f"Last Year Same Month")
+            # 利润表/现金流量表：去年同期累计（Year to Date，去年1月1日至去年同期结束日）
+            # 计算去年同期的结束日期（当前期间结束日减1年）
+            last_year_to_date = add_years(getdate(period["to_date"]), -1)
+            # 格式化标签为“YYYY年累计”
+            prev_label = _(f"Last YTD ({last_year_to_date.strftime('%Y')})")
+            prev_key = f"last_ytd_{period['key']}"
         
         columns.append({
             "fieldname": prev_key,
             "label": prev_label,
             "fieldtype": "Currency",
-            "options": get_currency(company),
+            "options": currency,
             "width": 150
         })
     
@@ -70,31 +62,26 @@ def get_columns(periodicity, period_list, accumulated_values, company, is_cash_f
             "fieldname": "total",
             "label": _("Total"),
             "fieldtype": "Currency",
-            "options": get_currency(company),
+            "options": currency,
             "width": 150
         })
     
     return columns
 
-def get_data(*args, **kwargs):
-    from erpnext.accounts.report.financial_statements import get_data as original_get_data
-    data = original_get_data(*args, **kwargs)
+def get_data(company, root_type, balance_must_be, period_list, report_type, **kwargs):
+    """获取数据并处理集团公司累计逻辑"""
+    data = original_get_data(
+        company, root_type, balance_must_be, period_list,** kwargs
+    )
     
-    # 处理集团公司数据累计
-    company = kwargs.get('company')
-    company_doc = frappe.get_doc("Company", company)
-    if company_doc.is_group and kwargs.get('accumulated_values'):
-        from erpnext.accounts.report.financial_statements import accumulate_values_into_parents
-        accounts = kwargs.get('accounts') or []
-        accounts_by_name = {d['name']: d for d in accounts}
-        accumulate_values_into_parents(accounts, accounts_by_name, kwargs.get('period_list', []))
+    # 集团公司按父项累计值（复用原累计函数）
+    company_doc = frappe.get_cached_doc("Company", company)
+    if company_doc.is_group and kwargs.get("accumulated_values"):
+        accounts_by_name = {d["account"]: d for d in data if "account" in d}
+        accumulate_values_into_parents(data, accounts_by_name, period_list)
     
     return data
 
-def filter_out_zero_value_rows(*args, **kwargs):
-    from erpnext.accounts.report.financial_statements import filter_out_zero_value_rows
-    return filter_out_zero_value_rows(*args, **kwargs)
-
-def accumulate_values_into_parents(*args, **kwargs):
-    from erpnext.accounts.report.financial_statements import accumulate_values_into_parents
-    return accumulate_values_into_parents(*args, **kwargs)
+# 复用原函数
+filter_out_zero_value_rows = filter_out_zero_value_rows
+accumulate_values_into_parents = accumulate_values_into_parents
