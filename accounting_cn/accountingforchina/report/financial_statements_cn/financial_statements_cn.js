@@ -1,3 +1,6 @@
+// Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
+// License: GNU General Public License v3. See license.txt
+
 frappe.query_reports["Financial Statements CN"] = {
     "filters": [
         {
@@ -5,112 +8,93 @@ frappe.query_reports["Financial Statements CN"] = {
             "label": __("Company"),
             "fieldtype": "Link",
             "options": "Company",
-            "reqd": 1,
-            "default": frappe.defaults.get_user_default("Company")
+            "default": frappe.defaults.get_user_default("Company"),
+            "reqd": 1
         },
         {
             "fieldname": "report_type",
             "label": __("Report Type"),
             "fieldtype": "Select",
-            "options": ["Balance Sheet", "Profit and Loss", "Cash Flow"],
-            "default": "Balance Sheet"
-        },
-        {
-            "fieldname": "from_date",
-            "label": __("From Date"),
-            "fieldtype": "Date",
+            "options": [
+                "Balance Sheet",
+                "Profit and Loss Statement",
+                "Cash Flow"
+            ],
+            "default": "Balance Sheet",
             "reqd": 1,
-            "default": frappe.datetime.year_start()
+            "on_change": function() {
+                frappe.query_report.refresh();
+            }
         },
         {
-            "fieldname": "to_date",
-            "label": __("To Date"),
-            "fieldtype": "Date",
+            "fieldname": "filter_based_on",
+            "label": __("Filter Based On"),
+            "fieldtype": "Select",
+            "options": ["Fiscal Year", "Date Range"],
+            "default": "Fiscal Year",
             "reqd": 1,
-            "default": frappe.datetime.get_today()
+            "on_change": function() {
+                let filter_based_on = frappe.query_report.get_filter_value("filter_based_on");
+                frappe.query_report.toggle_filter_display("from_fiscal_year", filter_based_on === "Date Range");
+                frappe.query_report.toggle_filter_display("to_fiscal_year", filter_based_on === "Date Range");
+                frappe.query_report.toggle_filter_display("period_start_date", filter_based_on === "Fiscal Year");
+                frappe.query_report.toggle_filter_display("period_end_date", filter_based_on === "Fiscal Year");
+            }
         },
         {
-            "fieldname": "fiscal_year",
-            "label": __("Fiscal Year"),
+            "fieldname": "from_fiscal_year",
+            "label": __("From Fiscal Year"),
             "fieldtype": "Link",
             "options": "Fiscal Year",
-            "reqd": 1,
-            "default": frappe.defaults.get_user_default("fiscal_year")
+            "reqd": 1
         },
         {
-            "fieldname": "compared",
-            "label": __("Compared"),
+            "fieldname": "to_fiscal_year",
+            "label": __("To Fiscal Year"),
+            "fieldtype": "Link",
+            "options": "Fiscal Year",
+            "reqd": 1
+        },
+        {
+            "fieldname": "period_start_date",
+            "label": __("Period Start Date"),
+            "fieldtype": "Date",
+            "hidden": 1
+        },
+        {
+            "fieldname": "period_end_date",
+            "label": __("Period End Date"),
+            "fieldtype": "Date",
+            "hidden": 1
+        },
+        {
+            "fieldname": "periodicity",
+            "label": __("Periodicity"),
             "fieldtype": "Select",
-            "options": ["None", "Last Year", "Budget"],
-            "default": "None"
+            "options": ["Yearly", "Quarterly", "Monthly"],
+            "default": "Yearly"
         },
         {
-            "fieldname": "phasing",
-            "label": __("Phasing"),
+            "fieldname": "accumulated_values",
+            "label": __("Accumulated Values"),
             "fieldtype": "Check",
-            "default": 0
+            "default": 1
         },
         {
-            "fieldname": "under_group",
-            "label": __("Under Group"),
-            "fieldtype": "Check",
-            "default": 0
-        },
-        {
-            "fieldname": "horizontal",
-            "label": __("Horizontal"),
-            "fieldtype": "Check",
-            "default": 0,
-            "depends_on": "eval:doc.report_type == 'Balance Sheet'"
+            "fieldname": "presentation_currency",
+            "label": __("Presentation Currency"),
+            "fieldtype": "Select",
+            "options": erpnext.get_presentation_currency_list()
         }
     ],
-
     "formatter": function(value, row, column, data, default_formatter) {
         value = default_formatter(value, row, column, data);
-
-        if (column.fieldname === "account" && data && data.is_group) {
-            value = `<b>${value}</b>`;
+        if (data && data.is_group) {
+            value = $(`<span>${value}</span>`).css("font-weight", "bold");
         }
-
-        if (column.fieldname === "percent_change" && data && data.percent_change) {
-            const percent = parseFloat(data.percent_change);
-            const colorClass = percent > 0 ? "text-green" : "text-red";
-            value = `<span class='${colorClass}'>${value}%</span>`;
-        }
-
         return value;
     },
-
-    "onload": function(report) {
-        report.page.add_inner_button(__("Export to Excel"), () => {
-            frappe.query_reports["Financial Statements CN"].export_to_excel(report);
-        });
-    },
-
-    "export_to_excel": function(report) {
-        const filters = report.get_values();
-        if (!filters) {
-            frappe.throw(__("无法获取报表过滤条件"));
-            return;
-        }
-
-        const args = {
-            "doctype": "Report",
-            "name": "Financial Statements CN",
-            "filters": filters
-        };
-
-        frappe.call({
-            method: "frappe.utils.print_format.download_pdf",
-            args: args,
-            callback: function(r) {
-                if (!r.exc) {
-                    const url = `/api/method/frappe.utils.print_format.download_pdf?${$.param(args)}`;
-                    window.open(frappe.urllib.get_full_url(url));
-                } else {
-                    frappe.msgprint(__("导出失败，请重试"));
-                }
-            }
-        });
+    "onload": function() {
+        erpnext.utils.add_dimensions("Financial Statements CN", 10);
     }
 };
