@@ -58,7 +58,7 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
             fieldname: "naming_series_pattern",
             label: __("Naming Series Pattern"),
             fieldtype: "Data",
-            default: ".{company}.-type-.YYMM",
+            default: ".{company}.-type-.YY.MM.",
             description: __("Use {company}, {type}, {period} as placeholders"),
             depends_on: "by_naming_series",
             hidden: true
@@ -180,7 +180,7 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
         report.page.fields_dict.ignore_opening.set_input(1);
     },
 
-    get_columns: function () {
+    get_columns: function() {
         var filters = frappe.query_report.get_filters();
         var merge = filters.merge_debit_credit;
         var by_series = filters.by_naming_series;
@@ -281,7 +281,7 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
         return columns;
     },
 
-    formatter: function (value, row, column, data, default_formatter) {
+    formatter: function(value, row, column, data, default_formatter) {
         value = default_formatter(value, row, column, data, default_formatter);
 
         // Highlight negative values
