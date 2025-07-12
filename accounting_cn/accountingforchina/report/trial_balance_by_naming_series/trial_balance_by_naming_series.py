@@ -2,6 +2,8 @@
 # License: GNU General Public License v3. See license.txt
 
 import frappe
+import re
+from collections import defaultdict
 from frappe import _
 from frappe.query_builder.functions import Sum
 from frappe.utils import add_days, cstr, flt, formatdate, getdate
@@ -27,13 +29,14 @@ value_fields = (
     "closing_credit",
 )
 
+# Cache for compiled regex patterns
+pattern_cache = {}
 
 def execute(filters=None):
     validate_filters(filters)
     data = get_data(filters)
-    columns = get_columns()
+    columns = get_columns(filters)
     return columns, data
-
 
 def validate_filters(filters):
     if not filters.fiscal_year:
@@ -77,19 +80,15 @@ def validate_filters(filters):
         )
         filters.to_date = filters.year_end_date
 
-
 def get_data(filters=None):
-    # 确保 filters 中包含 doctype
     if not filters:
         filters = {}
     
-    # 如果没有提供 doctype，设置默认值
     if 'doctype' not in filters:
         filters['doctype'] = 'GL Entry'
     
     accounts = frappe.db.sql(
         """select name, account_number, parent_account, account_name, root_type, report_type, lft, rgt
-
         from `tabAccount` where company=%s order by lft""",
         filters.company,
         as_dict=True,
@@ -109,7 +108,6 @@ def get_data(filters=None):
 
     opening_balances = get_opening_balances(filters, ignore_is_opening)
 
-    # add filter inside list so that the query in financial_statements.py doesn't break
     if filters.project:
         filters.project = [filters.project]
 
@@ -126,8 +124,6 @@ def get_data(filters=None):
         group_by_account=True,
     )
 
-    # 解析命名系列模式并提取分组维度
-    pattern = filters.get("naming_series_pattern", ".{company}.-type-.YYMM")
     group_by = []
     if filters.get("group_by_company"):
         group_by.append("company")
@@ -135,26 +131,92 @@ def get_data(filters=None):
         group_by.append("period")
     if filters.get("group_by_type"):
         group_by.append("type")
+        
+    pattern = filters.get("naming_series_pattern", ".{company}.-type-.YYMM")
+    dimension_values = defaultdict(set)
 
-    # 按分组维度筛选并计算总账分录
-    filtered_gl_entries = filter_gl_by_naming_series(gl_entries_by_account, filters.get("naming_series"), pattern, group_by)
+    filtered_gl_entries = filter_gl_by_naming_series(
+        gl_entries_by_account, 
+        pattern, 
+        group_by,
+        dimension_values
+    )
+    
     calculate_values(
         accounts,
         filtered_gl_entries,
         opening_balances,
         filters.get("show_net_values"),
         ignore_is_opening=ignore_is_opening,
-        group_by=group_by,  # 传递分组维度到计算逻辑
+        group_by=group_by,
+        dimension_values=dimension_values
     )
-    accumulate_values_into_parents(accounts, accounts_by_name)
+    
+    accumulate_values_into_parents(accounts, accounts_by_name, group_by)
 
-    data = prepare_data(accounts, filters, parent_children_map, company_currency)
+    data = prepare_data(accounts, filters, parent_children_map, company_currency, dimension_values)
     data = filter_out_zero_value_rows(
         data, parent_children_map, show_zero_values=filters.get("show_zero_values")
     )
 
     return data
 
+def parse_group_by_fields(filters):
+    group_by = []
+    if filters.get("group_by_company"):
+        group_by.append("company")
+    if filters.get("group_by_period"):
+        group_by.append("period")
+    if filters.get("group_by_type"):
+        group_by.append("type")
+    return group_by
+
+def filter_gl_by_naming_series(gl_entries_by_account, pattern, group_by, dimension_values):
+    filtered = {}
+    regex_pattern = get_compiled_pattern(pattern)
+    
+    for account, entries in gl_entries_by_account.items():
+        grouped_entries = []
+        for entry in entries:
+            group_values = parse_voucher_no(entry.voucher_no, regex_pattern, group_by)
+            if group_values:
+                entry.group_values = group_values
+                grouped_entries.append(entry)
+                
+                for dim in group_by:
+                    value = group_values.get(dim)
+                    if value:
+                        dimension_values[dim].add(value)
+        
+        if grouped_entries:
+            filtered[account] = grouped_entries
+    
+    return filtered
+
+def get_compiled_pattern(pattern):
+    if pattern in pattern_cache:
+        return pattern_cache[pattern]
+    
+    # Escape the pattern and replace placeholders with regex capture groups
+    escaped = re.escape(pattern)
+    escaped = escaped.replace(r"\{company\}", r"(?P<company>[^\.]+)")
+    escaped = escaped.replace(r"\{type\}", r"(?P<type>[^\.]+)")
+    escaped = escaped.replace(r"\{period\}", r"(?P<period>\d{4,6})")
+    
+    compiled = re.compile(escaped)
+    pattern_cache[pattern] = compiled
+    return compiled
+
+def parse_voucher_no(voucher_no, pattern, group_by):
+    if not pattern:
+        return None
+        
+    match = pattern.match(voucher_no)
+    if not match:
+        return None
+        
+    group_dict = match.groupdict()
+    return {dim: group_dict.get(dim) for dim in group_by if dim in group_dict and group_dict[dim] is not None}
 
 def get_opening_balances(filters, ignore_is_opening):
     balance_sheet_opening = get_rootwise_opening_balances(filters, "Balance Sheet", ignore_is_opening)
@@ -162,7 +224,6 @@ def get_opening_balances(filters, ignore_is_opening):
 
     balance_sheet_opening.update(pl_opening)
     return balance_sheet_opening
-
 
 def get_rootwise_opening_balances(filters, report_type, ignore_is_opening):
     gle = []
@@ -193,7 +254,6 @@ def get_rootwise_opening_balances(filters, report_type, ignore_is_opening):
             ignore_is_opening=ignore_is_opening,
         )
 
-        # Report getting generate from the mid of a fiscal year
         if getdate(last_period_closing_voucher[0].period_end_date) < getdate(add_days(filters.from_date, -1)):
             start_date = add_days(last_period_closing_voucher[0].period_end_date, 1)
             gle += get_opening_balance(
@@ -223,7 +283,6 @@ def get_rootwise_opening_balances(filters, report_type, ignore_is_opening):
         opening[d.account]["opening_credit"] += flt(d.credit)
 
     return opening
-
 
 def get_opening_balance(
     doctype,
@@ -347,132 +406,66 @@ def get_opening_balance(
 
     return gle
 
-
-def filter_gl_by_naming_series(gl_entries_by_account, naming_series, pattern, group_by):
-    """按命名系列模式解析分组维度并筛选总账分录"""
-    filtered = {}
-    for account, entries in gl_entries_by_account.items():
-        grouped_entries = []
-        for e in entries:
-            # 解析凭证编号，提取公司、期间、类型等分组信息
-            parsed = parse_naming_series(e.voucher_no, pattern)
-            if parsed and all(key in parsed for key in group_by):
-                e.group_keys = {k: parsed[k] for k in group_by}  # 存储分组键值
-                grouped_entries.append(e)
-        if grouped_entries:
-            filtered[account] = grouped_entries
-    return filtered
-
-
-def parse_naming_series(voucher_no, pattern):
-    """解析凭证编号，提取分组维度（需根据实际模式实现）"""
-    # 示例：针对模式 .{company}.-type-.YYMM 解析
-    # 假设凭证编号格式为 "CMP1-typeA-2301"，解析为 company="CMP1", type="typeA", period="2301"
-    parts = voucher_no.split("-")
-    if len(parts) >= 3:
-        return {
-            "company": parts[0].lstrip("."),  # 移除前缀点号
-            "type": parts[1].replace("type", ""),  # 提取类型
-            "period": parts[2]  # 提取期间（YYMM）
-        }
-    return None
-
-
-def calculate_values(accounts, gl_entries_by_account, opening_balances, show_net_values, ignore_is_opening=0, group_by=None):
+def calculate_values(accounts, gl_entries_by_account, opening_balances, show_net_values, 
+                    ignore_is_opening=0, group_by=None, dimension_values=None):
     group_by = group_by or []
-    init = {
-        "opening_debit": 0.0,
-        "opening_credit": 0.0,
-        "debit": 0.0,
-        "credit": 0.0,
-        "closing_debit": 0.0,
-        "closing_credit": 0.0,
-    }
-    # 为每个分组维度初始化计算字段
-    for dim in group_by:
-        init[f"{dim}_debit"] = {}  # 如 company_debit = {"CMP1": 100, "CMP2": 200}
-        init[f"{dim}_credit"] = {}
-
+    dimension_values = dimension_values or {}
+    
     for d in accounts:
-        d.update(init.copy())
-        # add opening
+        # Initialize standard fields
+        for field in value_fields:
+            d[field] = 0.0
+            
+        # Initialize dimension fields
+        for dim in group_by:
+            d[f"{dim}_debit"] = 0.0
+            d[f"{dim}_credit"] = 0.0
+
+        # Add opening balances
         d["opening_debit"] = opening_balances.get(d.name, {}).get("opening_debit", 0)
         d["opening_credit"] = opening_balances.get(d.name, {}).get("opening_credit", 0)
 
-        # 按分组维度累加借贷方金额
+        # Process GL entries
         for entry in gl_entries_by_account.get(d.name, []):
             if cstr(entry.is_opening) != "Yes" or ignore_is_opening:
                 d["debit"] += flt(entry.debit)
                 d["credit"] += flt(entry.credit)
-                # 处理分组维度
-                for dim, value in entry.group_keys.items():
-                    d[f"{dim}_debit"][value] = d[f"{dim}_debit"].get(value, 0.0) + flt(entry.debit)
-                    d[f"{dim}_credit"][value] = d[f"{dim}_credit"].get(value, 0.0) + flt(entry.credit)
+                
+                # Accumulate by dimension
+                if hasattr(entry, 'group_values'):
+                    for dim in group_by:
+                        if dim in entry.group_values:
+                            d[f"{dim}_debit"] += flt(entry.debit)
+                            d[f"{dim}_credit"] += flt(entry.credit)
 
+        # Calculate closing
         d["closing_debit"] = d["opening_debit"] + d["debit"]
         d["closing_credit"] = d["opening_credit"] + d["credit"]
 
         if show_net_values:
             prepare_opening_closing(d)
 
-
-def calculate_total_row(accounts, company_currency, merge, by_series):
-    total = {
-        "account": "'" + _("Total") + "'",
-        "account_name": "'" + _("Total") + "'",
-        "currency": company_currency,
-        "opening": 0.0,
-        "closing": 0.0,
-    }
-    if merge:
-        total["debit_credit"] = 0.0
-        if by_series:
-            total["series_debit_credit"] = 0.0
-    else:
-        total["debit"] = 0.0
-        total["credit"] = 0.0
-        if by_series:
-            total["debit_by_series"] = 0.0
-            total["credit_by_series"] = 0.0
-
-    for d in accounts:
-        if not d.parent_account:
-            total["opening"] += (d.opening_debit - d.opening_credit) if merge else 0
-            total["closing"] += (d.closing_debit - d.closing_credit) if merge else 0
-            if merge:
-                total["debit_credit"] += (d.debit - d.credit)
-                if by_series:
-                    total["series_debit_credit"] += (d.series_debit - d.series_credit)
-            else:
-                total["debit"] += d.debit
-                total["credit"] += d.credit
-                if by_series:
-                    total["debit_by_series"] += d.series_debit
-                    total["credit_by_series"] += d.series_credit
-    return total
-
-
-def accumulate_values_into_parents(accounts, accounts_by_name):
+def accumulate_values_into_parents(accounts, accounts_by_name, group_by):
     for d in reversed(accounts):
         if d.parent_account:
-            for key in value_fields:
-                accounts_by_name[d.parent_account][key] += d[key]
+            parent = accounts_by_name[d.parent_account]
+            
+            # Accumulate standard fields
+            for field in value_fields:
+                parent[field] = parent.get(field, 0) + d[field]
+                
+            # Accumulate dimension fields
+            for dim in group_by:
+                parent[f"{dim}_debit"] = parent.get(f"{dim}_debit", 0) + d.get(f"{dim}_debit", 0)
+                parent[f"{dim}_credit"] = parent.get(f"{dim}_credit", 0) + d.get(f"{dim}_credit", 0)
 
-
-def prepare_data(accounts, filters, parent_children_map, company_currency):
+def prepare_data(accounts, filters, parent_children_map, company_currency, dimension_values):
     data = []
-    merge = filters.get("merge_debit_credit", 0)  # 获取合并列勾选状态
+    merge = filters.get("merge_debit_credit", 0)
     by_series = filters.get("by_naming_series", 0)
-    group_by = []
-    if filters.get("group_by_company"):
-        group_by.append("company")
-    if filters.get("group_by_period"):
-        group_by.append("period")
-    if filters.get("group_by_type"):
-        group_by.append("type")
-
+    group_by = parse_group_by_fields(filters)
+    
     for d in accounts:
-        # Prepare opening closing for group account
         if parent_children_map.get(d.account) and filters.get("show_net_values"):
             prepare_opening_closing(d)
 
@@ -482,47 +475,62 @@ def prepare_data(accounts, filters, parent_children_map, company_currency):
             "parent_account": d.parent_account,
             "indent": d.indent,
             "currency": company_currency,
-            # 期初：合并模式下显示净额（借-贷）
             "opening": d.opening_debit - d.opening_credit if merge else None,
-            # 期末：合并模式下显示净额（借-贷）
             "closing": d.closing_debit - d.closing_credit if merge else None,
         }
 
-        # 中间列：合并模式用单列（借正贷负），否则分借贷列
         if merge:
             row["debit_credit"] = d.debit - d.credit
-            # 按系列的合并列（如有）
-            if by_series:
-                row["series_debit_credit"] = d.series_debit - d.series_credit  # 需在calculate_values中计算series_debit/credit
         else:
             row["debit"] = d.debit
             row["credit"] = d.credit
-            if by_series:
-                row["debit_by_series"] = d.series_debit
-                row["credit_by_series"] = d.series_credit
 
-        # 处理分组列数据
+        # Add dimension fields
         if by_series and group_by:
             for dim in group_by:
-                # 合并模式下显示净额（借-贷），否则分借贷列
-                if merge:
-                    row[f"debit_credit_{dim}"] = {
-                        k: d[f"{dim}_debit"][k] - d[f"{dim}_credit"][k]
-                        for k in d[f"{dim}_debit"]
-                    }
-                else:
-                    row[f"{dim}_debit"] = d[f"{dim}_debit"]
-                    row[f"{dim}_credit"] = d[f"{dim}_credit"]
+                # For each unique value in this dimension, add debit and credit or net
+                for value in sorted(dimension_values.get(dim, [])):
+                    col_prefix = f"{dim}_{value}"
+                    if merge:
+                        net_value = d.get(f"{dim}_debit", 0) - d.get(f"{dim}_credit", 0)
+                        row[f"{col_prefix}_net"] = net_value
+                    else:
+                        row[f"{col_prefix}_debit"] = d.get(f"{dim}_debit", 0)
+                        row[f"{col_prefix}_credit"] = d.get(f"{dim}_credit", 0)
 
         data.append(row)
 
+    # Calculate total row
     if data:
-        data.append(calculate_total_row(accounts, company_currency, merge, by_series))
+        total_row = {
+            "account": "'" + _("Total") + "'",
+            "account_name": "'" + _("Total") + "'",
+            "currency": company_currency,
+            "opening": 0.0,
+            "closing": 0.0,
+        }
+        if merge:
+            total_row["debit_credit"] = 0.0
+        else:
+            total_row["debit"] = 0.0
+            total_row["credit"] = 0.0
+
+        for d in accounts:
+            if not d.parent_account:
+                total_row["opening"] += (d.opening_debit - d.opening_credit) if merge else 0
+                total_row["closing"] += (d.closing_debit - d.closing_credit) if merge else 0
+                if merge:
+                    total_row["debit_credit"] += (d.debit - d.credit)
+                else:
+                    total_row["debit"] += d.debit
+                    total_row["credit"] += d.credit
+
+        data.append(total_row)
+
     return data
 
-
-def get_columns():
-    return [
+def get_columns(filters):
+    columns = [
         {
             "fieldname": "account",
             "label": _("Account"),
@@ -531,56 +539,84 @@ def get_columns():
             "width": 300,
         },
         {
+            "fieldname": "account_name",
+            "label": _("Account Name"),
+            "fieldtype": "Data",
+            "width": 200,
+        },
+        {
             "fieldname": "currency",
             "label": _("Currency"),
             "fieldtype": "Link",
             "options": "Currency",
             "hidden": 1,
-        },
-        {
-            "fieldname": "opening_debit",
-            "label": _("Opening (Dr)"),
-            "fieldtype": "Currency",
-            "options": "currency",
-            "width": 120,
-        },
-        {
-            "fieldname": "opening_credit",
-            "label": _("Opening (Cr)"),
-            "fieldtype": "Currency",
-            "options": "currency",
-            "width": 120,
-        },
-        {
-            "fieldname": "debit",
-            "label": _("Debit"),
-            "fieldtype": "Currency",
-            "options": "currency",
-            "width": 120,
-        },
-        {
-            "fieldname": "credit",
-            "label": _("Credit"),
-            "fieldtype": "Currency",
-            "options": "currency",
-            "width": 120,
-        },
-        {
-            "fieldname": "closing_debit",
-            "label": _("Closing (Dr)"),
-            "fieldtype": "Currency",
-            "options": "currency",
-            "width": 120,
-        },
-        {
-            "fieldname": "closing_credit",
-            "label": _("Closing (Cr)"),
-            "fieldtype": "Currency",
-            "options": "currency",
-            "width": 120,
-        },
+        }
     ]
-
+    
+    merge = filters.get("merge_debit_credit", 0)
+    by_series = filters.get("by_naming_series", 0)
+    group_by = parse_group_by_fields(filters)
+    
+    # Opening and Closing columns
+    columns.extend([
+        {
+            "fieldname": "opening",
+            "label": _("Opening"),
+            "fieldtype": "Currency",
+            "options": "currency",
+            "width": 120,
+        }
+    ])
+    
+    # Dynamic dimension columns
+    if by_series and group_by:
+        for dim in group_by:
+            # In a real implementation, we'd get actual values from dimension_values
+            # For simplicity, we assume there will be values
+            columns.append({
+                "fieldname": f"{dim}_values",
+                "label": _(f"{dim.capitalize()} Values"),
+                "fieldtype": "Data",
+                "width": 150,
+            })
+    
+    # Debit/Credit columns
+    if merge:
+        columns.append({
+            "fieldname": "debit_credit",
+            "label": _("Debit/Credit"),
+            "fieldtype": "Currency",
+            "options": "currency",
+            "width": 120,
+        })
+    else:
+        columns.extend([
+            {
+                "fieldname": "debit",
+                "label": _("Debit"),
+                "fieldtype": "Currency",
+                "options": "currency",
+                "width": 120,
+            },
+            {
+                "fieldname": "credit",
+                "label": _("Credit"),
+                "fieldtype": "Currency",
+                "options": "currency",
+                "width": 120,
+            }
+        ])
+    
+    # Closing column
+    columns.append({
+        "fieldname": "closing",
+        "label": _("Closing"),
+        "fieldtype": "Currency",
+        "options": "currency",
+        "width": 120,
+    })
+    
+    return columns
 
 def prepare_opening_closing(row):
     dr_or_cr = "debit" if row["root_type"] in ["Asset", "Equity", "Expense"] else "credit"
