@@ -97,6 +97,20 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
             },
         },
     ],
+    onload: function(report) {
+        // 确保传递 doctype 参数：在报表加载时初始化查询条件
+        report.get_query = function() {
+            return {
+                "doctype": "GL Entry",  // 明确指定核心Doctype为会计分录
+                "filters": report.get_filters()
+            };
+        };
+
+        // 刷新按钮逻辑（可选，确保点击时携带doctype）
+        report.page.add_inner_button(__("Refresh"), function() {
+            report.refresh();  // 触发报表刷新时，会自动调用get_query()获取参数
+        });
+    },
     get_columns: function () {
         var filters = frappe.query_report.get_filters();
         var merge = filters.find(f => f.fieldname === "merge_debit_credit")?.value || 0;
@@ -212,3 +226,27 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
 };
 
 erpnext.utils.add_dimensions("Trial Balance by Naming Series", 9);
+
+// 重写 Frappe 的 getdoctype 调用逻辑，强制传递 doctype
+frappe.provide("frappe.desk.form.load");
+const originalGetDocType = frappe.desk.form.load.getdoctype;
+
+frappe.desk.form.load.getdoctype = function(doctype, ...args) {
+    // 若未传递 doctype，强制使用 GL Entry
+    if (!doctype) {
+        doctype = "GL Entry";
+    }
+    return originalGetDocType.call(this, doctype, ...args);
+};
+
+// 同时处理 URL 参数，确保 GET 请求携带 doctype
+$(document).on("page:load", function() {
+    if (window.location.pathname.includes("query-report/trail_balance_by_naming_series")) {
+        // 检查当前 URL 是否包含 doctype 参数，若没有则添加
+        const url = new URL(window.location.href);
+        if (!url.searchParams.get("doctype")) {
+            url.searchParams.set("doctype", "GL Entry");
+            window.history.replaceState({}, "", url);
+        }
+    }
+});
