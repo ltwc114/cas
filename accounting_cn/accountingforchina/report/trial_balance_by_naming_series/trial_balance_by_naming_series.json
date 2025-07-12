@@ -7,23 +7,67 @@
     "is_standard": 1,
     "filters": [
         {
-        "fieldname": "company",
-        "fieldtype": "Link",
-        "label": "Company",
-        "options": "Company",
-        "reqd": 1
+            "fieldname": "company",
+            "fieldtype": "Link",
+            "label": "Company",
+            "options": "Company",
+            "reqd": 1
         },
         {
-        "fieldname": "from_date",
-        "fieldtype": "Date",
-        "label": "From Date",
-        "reqd": 1
+            "fieldname": "fiscal_year",
+            "fieldtype": "Link",
+            "label": "Fiscal Year",
+            "options": "Fiscal Year",
+            "reqd": 1
         },
         {
-        "fieldname": "to_date",
-        "fieldtype": "Date",
-        "label": "To Date",
-        "reqd": 1
+            "fieldname": "from_date",
+            "fieldtype": "Date",
+            "label": "From Date",
+            "reqd": 1
+        },
+        {
+            "fieldname": "to_date",
+            "fieldtype": "Date",
+            "label": "To Date",
+            "reqd": 1
+        },
+        {
+            "fieldname": "naming_series_pattern",
+            "label": "Naming Series Pattern",
+            "fieldtype": "Data",
+            "default": ".{company}.-type-.YYMM",
+            "description": "Use {company}, {type}, {period} as placeholders"
+        },
+        {
+            "fieldname": "group_by_company",
+            "label": "Group by Company",
+            "fieldtype": "Check",
+            "default": 0
+        },
+        {
+            "fieldname": "group_by_period",
+            "label": "Group by Period",
+            "fieldtype": "Check",
+            "default": 0
+        },
+        {
+            "fieldname": "group_by_type",
+            "label": "Group by Type",
+            "fieldtype": "Check",
+            "default": 0
+        },
+        {
+            "fieldname": "by_naming_series",
+            "label": "Show by Naming Series",
+            "fieldtype": "Check",
+            "default": 0
+        },
+        {
+            "fieldname": "merge_debit_credit",
+            "label": "Merge Debit/Credit",
+            "fieldtype": "Check",
+            "default": 0
         }
     ]
 }
