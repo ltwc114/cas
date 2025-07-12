@@ -1,7 +1,7 @@
 {
     "app": "accounting_cn",
     "charts": [],
-    "content": "[{\"id\":\"FeKfIL0AQW\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">by Sonic3k</span>\",\"col\":12}},{\"id\":\"lQY2sr1YyI\",\"type\":\"card\",\"data\":{\"card_name\":\"报表\",\"col\":4}},{\"id\":\"BypkcDVPzg\",\"type\":\"card\",\"data\":{\"card_name\":\"配置\",\"col\":4}},{\"id\":\"9jHBrnPUEu\",\"type\":\"paragraph\",\"data\":{\"text\":\"by Yuzelin\",\"col\":12}},{\"id\":\"AuBQfwI41F\",\"type\":\"card\",\"data\":{\"card_name\":\"凭证\",\"col\":4}}]",
+    "content": "[{\"id\":\"FeKfIL0AQW\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">by Sonic3k/ShudouCN</span>\",\"col\":12}},{\"id\":\"lQY2sr1YyI\",\"type\":\"card\",\"data\":{\"card_name\":\"报表\",\"col\":4}},{\"id\":\"BypkcDVPzg\",\"type\":\"card\",\"data\":{\"card_name\":\"配置\",\"col\":4}},{\"id\":\"9jHBrnPUEu\",\"type\":\"paragraph\",\"data\":{\"text\":\"by Yuzelin\",\"col\":12}},{\"id\":\"AuBQfwI41F\",\"type\":\"card\",\"data\":{\"card_name\":\"凭证\",\"col\":4}}]",
     "creation": "2024-07-25 17:16:55.626789",
     "custom_blocks": [],
     "docstatus": 0,
@@ -17,7 +17,7 @@
             "hidden": 0,
             "is_query_report": 0,
             "label": "报表",
-            "link_count": 9,
+            "link_count": 4,
             "link_type": "DocType",
             "onboard": 0,
             "type": "Card Break"
@@ -54,46 +54,13 @@
         },
         {
             "hidden": 0,
-            "is_query_report": 0,
+            "is_query_report": 1,
             "label": "试算平衡表（分凭证字）",
             "link_count": 0,
             "link_to": "trail_balance_by_naming_series",
             "link_type": "Report",
             "onboard": 0,
             "type": "Link"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 1,
-            "label": "资产负债表(CN)",
-            "link_count": 0,
-            "link_to": "Financial Statements CN",
-            "link_type": "Report",
-            "onboard": 0,
-            "type": "Link",
-            "options": "Balance Sheet"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 1,
-            "label": "损益表(CN)",
-            "link_count": 0,
-            "link_to": "Financial Statements CN",
-            "link_type": "Report",
-            "onboard": 0,
-            "type": "Link",
-            "options": "Profit and Loss Statement"
-        },
-        {
-            "hidden": 0,
-            "is_query_report": 1,
-            "label": "现金流量表(CN)",
-            "link_count": 0,
-            "link_to": "Financial Statements CN",
-            "link_type": "Report",
-            "onboard": 0,
-            "type": "Link",
-            "options": "Cash Flow"
         },
         {
             "hidden": 0,
