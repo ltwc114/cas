@@ -1,5 +1,5 @@
 // trial_balance_by_naming_series.js
-// Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
+// Copyright (c) 2015-2023, Frappe Technologies Pvt. Ltd. and Contributors
 // License: GNU General Public License v3. See license.txt
 
 frappe.query_reports["Trial Balance by Naming Series"] = {
@@ -95,15 +95,27 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
             fieldtype: "Check",
             default: 0,
         },
+        {
+            fieldname: "show_net_values",
+            label: __("Show Net Values"),
+            fieldtype: "Check",
+            default: 0,
+        },
+        {
+            fieldname: "show_zero_values",
+            label: __("Show Zero Values"),
+            fieldtype: "Check",
+            default: 0,
+        }
     ],
     
     onload: function(report) {
-        // 初始隐藏依赖筛选器
+        // Initialize dependent filters
         ["naming_series_pattern", "group_by_company", "group_by_period", "group_by_type"].forEach(field => {
             frappe.query_report.toggle_filter_display(field, false);
         });
         
-        // 确保报表查询有 doctype 参数
+        // Ensure doctype is always passed
         report.get_query = function() {
             return {
                 "doctype": "GL Entry",
@@ -111,18 +123,26 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
             };
         };
         
+        // Add refresh button
         report.page.add_inner_button(__("Refresh"), function() {
             report.refresh();
         });
+        
+        // Fix URL if needed
+        fix_report_url();
     },
     
     get_columns: function () {
         var filters = frappe.query_report.get_filters();
         var merge = filters.merge_debit_credit;
         var by_series = filters.by_naming_series;
-        var group_by_company = filters.group_by_company;
-        var group_by_period = filters.group_by_period;
-        var group_by_type = filters.group_by_type;
+        var group_by = [];
+        
+        if (by_series) {
+            if (filters.group_by_company) group_by.push("company");
+            if (filters.group_by_period) group_by.push("period");
+            if (filters.group_by_type) group_by.push("type");
+        }
         
         var columns = [
             {
@@ -130,7 +150,8 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
                 label: __("Account"),
                 fieldtype: "Link",
                 options: "Account",
-                width: 300
+                width: 300,
+                tree: true
             },
             {
                 fieldname: "account_name",
@@ -154,61 +175,27 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
             }
         ];
         
-        // 添加维度列（如果启用了分组）
-        if (by_series) {
-            if (group_by_company) {
+        // Add dynamic dimension columns
+        if (by_series && group_by.length) {
+            group_by.forEach(dim => {
                 columns.push({
-                    fieldname: "company_debit",
-                    label: __("Company Debit"),
+                    fieldname: dim + "_debit",
+                    label: __(dim.charAt(0).toUpperCase() + dim.slice(1) + " Debit"),
                     fieldtype: "Currency",
                     options: "currency",
                     width: 120
                 });
                 columns.push({
-                    fieldname: "company_credit",
-                    label: __("Company Credit"),
+                    fieldname: dim + "_credit",
+                    label: __(dim.charAt(0).toUpperCase() + dim.slice(1) + " Credit"),
                     fieldtype: "Currency",
                     options: "currency",
                     width: 120
                 });
-            }
-            
-            if (group_by_period) {
-                columns.push({
-                    fieldname: "period_debit",
-                    label: __("Period Debit"),
-                    fieldtype: "Currency",
-                    options: "currency",
-                    width: 120
-                });
-                columns.push({
-                    fieldname: "period_credit",
-                    label: __("Period Credit"),
-                    fieldtype: "Currency",
-                    options: "currency",
-                    width: 120
-                });
-            }
-            
-            if (group_by_type) {
-                columns.push({
-                    fieldname: "type_debit",
-                    label: __("Type Debit"),
-                    fieldtype: "Currency",
-                    options: "currency",
-                    width: 120
-                });
-                columns.push({
-                    fieldname: "type_credit",
-                    label: __("Type Credit"),
-                    fieldtype: "Currency",
-                    options: "currency",
-                    width: 120
-                });
-            }
+            });
         }
         
-        // 基于合并设置添加借贷列
+        // Add debit/credit columns
         if (merge) {
             columns.push({
                 fieldname: "debit_credit",
@@ -234,7 +221,7 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
             });
         }
         
-        // 添加期末列
+        // Add closing column
         columns.push({
             fieldname: "closing",
             label: __("Closing"),
@@ -249,7 +236,7 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
     formatter: function (value, row, column, data, default_formatter) {
         value = default_formatter(value, row, column, data, default_formatter);
         
-        // 红色高亮负值
+        // Highlight negative values
         if (column.fieldname === "debit_credit" && flt(value) < 0) {
             value = `<span style="color: red;">${value}</span>`;
         }
@@ -263,28 +250,48 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
     initial_depth: 3
 };
 
-// 添加会计维度支持
-erpnext.utils.add_dimensions("Trial Balance by Naming Series", 9);
+// ================== CORE FIXES ================== //
 
-// 修复 getdoctype 方法缺少 doctype 参数的问题
+// 1. Fix URL routing issues
+function fix_report_url() {
+    // Correct spelling mistake in path
+    if (window.location.pathname.includes('trail_balance_by_naming_series')) {
+        const corrected = window.location.pathname.replace(
+            'trail_balance_by_naming_series', 
+            'trial_balance_by_naming_series'
+        );
+        window.history.replaceState({}, '', corrected);
+    }
+    
+    // Ensure doctype parameter exists
+    if (window.location.pathname.includes('trial_balance_by_naming_series')) {
+        const url = new URL(window.location);
+        if (!url.searchParams.has('doctype')) {
+            url.searchParams.set('doctype', 'GL Entry');
+            window.history.replaceState({}, '', url);
+        }
+    }
+}
+
+// 2. Fix getdoctype() parameter issue
 frappe.provide("frappe.desk.form.load");
+
+// Save original method
 const originalGetDocType = frappe.desk.form.load.getdoctype;
 
+// Create safe wrapper
 frappe.desk.form.load.getdoctype = function(doctype, ...args) {
-    // 如果没有提供 doctype，使用默认值
-    if (!doctype) {
+    // Force default doctype if missing or incorrect
+    if (!doctype || doctype === 'trail_balance_by_naming_series') {
         doctype = "GL Entry";
     }
     return originalGetDocType.call(this, doctype, ...args);
 };
 
-// 确保页面加载时传递 doctype 参数
-$(document).on("page:load", function() {
-    if (window.location.pathname.includes("query-report/trial_balance_by_naming_series")) {
-        const url = new URL(window.location.href);
-        if (!url.searchParams.get("doctype")) {
-            url.searchParams.set("doctype", "GL Entry");
-            window.history.replaceState({}, "", url);
-        }
-    }
+// 3. Add accounting dimensions support
+erpnext.utils.add_dimensions("Trial Balance by Naming Series", 9);
+
+// 4. Ensure proper initialization
+$(document).on('ready', function() {
+    fix_report_url();
 });
