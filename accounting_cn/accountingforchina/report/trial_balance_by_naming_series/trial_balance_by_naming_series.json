@@ -36,7 +36,7 @@
             "fieldname": "naming_series_pattern",
             "label": "Naming Series Pattern",
             "fieldtype": "Data",
-            "default": ".{company}.-type-.YYMM",
+            "default": ".{company}.-type-.YY.MM.",
             "description": "Use {company}, {type}, {period} as placeholders"
         },
         {
