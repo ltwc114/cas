@@ -50,7 +50,7 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
             default: 0,
             on_change: function (query_report) {
                 var show = query_report.get_filter_value("by_naming_series");
-                ["group_by_company", "group_by_period", "group_by_type"].forEach(field => {
+                ["group_by_company", "group_by_period", "group_by_type", "naming_series_pattern"].forEach(field => {
                     frappe.query_report.toggle_filter_display(field, show);
                 });
                 query_report.refresh();
@@ -63,6 +63,7 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
             default: ".{company}.-type-.YYMM",
             description: __("Use {company}, {type}, {period} as placeholders"),
             depends_on: "by_naming_series",
+            hidden: true
         },
         {
             fieldname: "group_by_company",
@@ -70,6 +71,7 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
             fieldtype: "Check",
             default: 0,
             depends_on: "by_naming_series",
+            hidden: true
         },
         {
             fieldname: "group_by_period",
@@ -77,6 +79,7 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
             fieldtype: "Check",
             default: 0,
             depends_on: "by_naming_series",
+            hidden: true
         },
         {
             fieldname: "group_by_type",
@@ -84,6 +87,7 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
             fieldtype: "Check",
             default: 0,
             depends_on: "by_naming_series",
+            hidden: true
         },
         {
             fieldname: "merge_debit_credit",
@@ -94,12 +98,12 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
     ],
     
     onload: function(report) {
-        // Hide dependent filters initially
+        // 初始隐藏依赖筛选器
         ["naming_series_pattern", "group_by_company", "group_by_period", "group_by_type"].forEach(field => {
             frappe.query_report.toggle_filter_display(field, false);
         });
         
-        // Ensure doctype parameter is passed
+        // 确保报表查询有 doctype 参数
         report.get_query = function() {
             return {
                 "doctype": "GL Entry",
@@ -150,7 +154,7 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
             }
         ];
         
-        // Add dimension columns if grouping is enabled
+        // 添加维度列（如果启用了分组）
         if (by_series) {
             if (group_by_company) {
                 columns.push({
@@ -204,7 +208,7 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
             }
         }
         
-        // Add debit/credit columns based on merge setting
+        // 基于合并设置添加借贷列
         if (merge) {
             columns.push({
                 fieldname: "debit_credit",
@@ -230,7 +234,7 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
             });
         }
         
-        // Add closing column
+        // 添加期末列
         columns.push({
             fieldname: "closing",
             label: __("Closing"),
@@ -245,7 +249,7 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
     formatter: function (value, row, column, data, default_formatter) {
         value = default_formatter(value, row, column, data, default_formatter);
         
-        // Highlight negative values in red
+        // 红色高亮负值
         if (column.fieldname === "debit_credit" && flt(value) < 0) {
             value = `<span style="color: red;">${value}</span>`;
         }
@@ -259,21 +263,22 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
     initial_depth: 3
 };
 
-// Add accounting dimensions support
+// 添加会计维度支持
 erpnext.utils.add_dimensions("Trial Balance by Naming Series", 9);
 
-// Ensure doctype parameter is always included in requests
+// 修复 getdoctype 方法缺少 doctype 参数的问题
 frappe.provide("frappe.desk.form.load");
 const originalGetDocType = frappe.desk.form.load.getdoctype;
 
 frappe.desk.form.load.getdoctype = function(doctype, ...args) {
+    // 如果没有提供 doctype，使用默认值
     if (!doctype) {
         doctype = "GL Entry";
     }
     return originalGetDocType.call(this, doctype, ...args);
 };
 
-// Handle page load to ensure doctype parameter
+// 确保页面加载时传递 doctype 参数
 $(document).on("page:load", function() {
     if (window.location.pathname.includes("query-report/trial_balance_by_naming_series")) {
         const url = new URL(window.location.href);
