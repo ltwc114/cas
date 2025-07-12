@@ -78,7 +78,15 @@ def validate_filters(filters):
         filters.to_date = filters.year_end_date
 
 
-def get_data(filters):
+def get_data(filters=None):
+    # 确保 filters 中包含 doctype
+    if not filters:
+        filters = {}
+    
+    # 如果没有提供 doctype，设置默认值
+    if 'doctype' not in filters:
+        filters['doctype'] = 'GL Entry'
+    
     accounts = frappe.db.sql(
         """select name, account_number, parent_account, account_name, root_type, report_type, lft, rgt
 
