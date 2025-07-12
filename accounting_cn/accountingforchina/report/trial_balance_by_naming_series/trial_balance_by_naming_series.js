@@ -1,5 +1,7 @@
+// trial_balance_by_naming_series.js
 // Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 // License: GNU General Public License v3. See license.txt
+
 frappe.query_reports["Trial Balance by Naming Series"] = {
     filters: [
         {
@@ -41,16 +43,14 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
             fieldtype: "Date",
             default: erpnext.utils.get_fiscal_year(frappe.datetime.get_today(), true)[2],
         },
-        // 按命名系列筛选及二级选项
         {
             fieldname: "by_naming_series",
-            label: __("Show Debit/Credit by Naming Series"),
+            label: __("Show by Naming Series"),
             fieldtype: "Check",
             default: 0,
             on_change: function (query_report) {
                 var show = query_report.get_filter_value("by_naming_series");
-                // 显示/隐藏二级分组选项
-                ["group_by_company", "group_by_period", "group_by_type", "naming_series_pattern"].forEach(field => {
+                ["group_by_company", "group_by_period", "group_by_type"].forEach(field => {
                     frappe.query_report.toggle_filter_display(field, show);
                 });
                 query_report.refresh();
@@ -58,191 +58,224 @@ frappe.query_reports["Trial Balance by Naming Series"] = {
         },
         {
             fieldname: "naming_series_pattern",
-            label: __("Naming Series Pattern (e.g., .{company}.-type-.YYMM)"),
+            label: __("Naming Series Pattern"),
             fieldtype: "Data",
             default: ".{company}.-type-.YYMM",
-            hidden: true,
-            description: __("Enter the naming series pattern with placeholders for grouping"),
+            description: __("Use {company}, {type}, {period} as placeholders"),
+            depends_on: "by_naming_series",
         },
-        // 二级分组选项（默认隐藏）
         {
             fieldname: "group_by_company",
             label: __("Group by Company"),
             fieldtype: "Check",
             default: 0,
-            hidden: true,
+            depends_on: "by_naming_series",
         },
         {
             fieldname: "group_by_period",
-            label: __("Group by Period (YYMM)"),
+            label: __("Group by Period"),
             fieldtype: "Check",
             default: 0,
-            hidden: true,
+            depends_on: "by_naming_series",
         },
         {
             fieldname: "group_by_type",
             label: __("Group by Type"),
             fieldtype: "Check",
             default: 0,
-            hidden: true,
+            depends_on: "by_naming_series",
         },
-        // 借贷方合并显示
         {
             fieldname: "merge_debit_credit",
-            label: __("Debit/Credit in one column"),
+            label: __("Merge Debit/Credit"),
             fieldtype: "Check",
             default: 0,
-            on_change: function (query_report) {
-                query_report.refresh();
-            },
         },
     ],
+    
     onload: function(report) {
-        // 确保传递 doctype 参数：在报表加载时初始化查询条件
+        // Hide dependent filters initially
+        ["naming_series_pattern", "group_by_company", "group_by_period", "group_by_type"].forEach(field => {
+            frappe.query_report.toggle_filter_display(field, false);
+        });
+        
+        // Ensure doctype parameter is passed
         report.get_query = function() {
             return {
-                "doctype": "GL Entry",  // 明确指定核心Doctype为会计分录
+                "doctype": "GL Entry",
                 "filters": report.get_filters()
             };
         };
-
-        // 刷新按钮逻辑（可选，确保点击时携带doctype）
+        
         report.page.add_inner_button(__("Refresh"), function() {
-            report.refresh();  // 触发报表刷新时，会自动调用get_query()获取参数
+            report.refresh();
         });
     },
+    
     get_columns: function () {
         var filters = frappe.query_report.get_filters();
-        var merge = filters.find(f => f.fieldname === "merge_debit_credit")?.value || 0;
-        var by_series = filters.find(f => f.fieldname === "by_naming_series")?.value || 0;
-        var group_by_company = filters.find(f => f.fieldname === "group_by_company")?.value || 0;
-        var group_by_period = filters.find(f => f.fieldname === "group_by_period")?.value || 0;
-        var group_by_type = filters.find(f => f.fieldname === "group_by_type")?.value || 0;
-
-        // 基础列：账户 + 期初
+        var merge = filters.merge_debit_credit;
+        var by_series = filters.by_naming_series;
+        var group_by_company = filters.group_by_company;
+        var group_by_period = filters.group_by_period;
+        var group_by_type = filters.group_by_type;
+        
         var columns = [
             {
                 fieldname: "account",
                 label: __("Account"),
                 fieldtype: "Link",
                 options: "Account",
-                width: 300,
+                width: 300
+            },
+            {
+                fieldname: "account_name",
+                label: __("Account Name"),
+                fieldtype: "Data",
+                width: 200
+            },
+            {
+                fieldname: "currency",
+                label: __("Currency"),
+                fieldtype: "Link",
+                options: "Currency",
+                hidden: 1
             },
             {
                 fieldname: "opening",
                 label: __("Opening"),
                 fieldtype: "Currency",
                 options: "currency",
-                width: 150,
+                width: 120
             }
         ];
-
-        // 动态添加分组列（按选中的分组条件）
+        
+        // Add dimension columns if grouping is enabled
         if (by_series) {
-            // 按公司分组列
             if (group_by_company) {
                 columns.push({
-                    fieldname: "debit_credit_company",
-                    label: __("Debit/Credit by Company"),
+                    fieldname: "company_debit",
+                    label: __("Company Debit"),
                     fieldtype: "Currency",
                     options: "currency",
-                    width: 180,
+                    width: 120
+                });
+                columns.push({
+                    fieldname: "company_credit",
+                    label: __("Company Credit"),
+                    fieldtype: "Currency",
+                    options: "currency",
+                    width: 120
                 });
             }
-            // 按期间分组列
+            
             if (group_by_period) {
                 columns.push({
-                    fieldname: "debit_credit_period",
-                    label: __("Debit/Credit by Period"),
+                    fieldname: "period_debit",
+                    label: __("Period Debit"),
                     fieldtype: "Currency",
                     options: "currency",
-                    width: 180,
+                    width: 120
+                });
+                columns.push({
+                    fieldname: "period_credit",
+                    label: __("Period Credit"),
+                    fieldtype: "Currency",
+                    options: "currency",
+                    width: 120
                 });
             }
-            // 按类型分组列
+            
             if (group_by_type) {
                 columns.push({
-                    fieldname: "debit_credit_type",
-                    label: __("Debit/Credit by Type"),
+                    fieldname: "type_debit",
+                    label: __("Type Debit"),
                     fieldtype: "Currency",
                     options: "currency",
-                    width: 180,
+                    width: 120
+                });
+                columns.push({
+                    fieldname: "type_credit",
+                    label: __("Type Credit"),
+                    fieldtype: "Currency",
+                    options: "currency",
+                    width: 120
                 });
             }
         }
-
-        // 中间列：合并模式单列或分借贷列
+        
+        // Add debit/credit columns based on merge setting
         if (merge) {
             columns.push({
                 fieldname: "debit_credit",
                 label: __("Debit/Credit"),
                 fieldtype: "Currency",
                 options: "currency",
-                width: 150,
+                width: 120
             });
         } else {
-            columns.push(
-                {
-                    fieldname: "debit",
-                    label: __("Debit"),
-                    fieldtype: "Currency",
-                    options: "currency",
-                    width: 120,
-                },
-                {
-                    fieldname: "credit",
-                    label: __("Credit"),
-                    fieldtype: "Currency",
-                    options: "currency",
-                    width: 120,
-                }
-            );
+            columns.push({
+                fieldname: "debit",
+                label: __("Debit"),
+                fieldtype: "Currency",
+                options: "currency",
+                width: 120
+            });
+            columns.push({
+                fieldname: "credit",
+                label: __("Credit"),
+                fieldtype: "Currency",
+                options: "currency",
+                width: 120
+            });
         }
-
-        // 期末列
+        
+        // Add closing column
         columns.push({
             fieldname: "closing",
             label: __("Closing"),
             fieldtype: "Currency",
             options: "currency",
-            width: 150,
+            width: 120
         });
-
+        
         return columns;
     },
+    
     formatter: function (value, row, column, data, default_formatter) {
         value = default_formatter(value, row, column, data, default_formatter);
-        if (["debit_credit", "debit_credit_company", "debit_credit_period", "debit_credit_type"].includes(column.fieldname)) {
-            if (flt(value) < 0) {
-                value = `<span style="color: #ff0000;">${value}</span>`;
-            }
+        
+        // Highlight negative values in red
+        if (column.fieldname === "debit_credit" && flt(value) < 0) {
+            value = `<span style="color: red;">${value}</span>`;
         }
+        
         return value;
     },
+    
     tree: true,
     name_field: "account",
     parent_field: "parent_account",
-    initial_depth: 3,
+    initial_depth: 3
 };
 
+// Add accounting dimensions support
 erpnext.utils.add_dimensions("Trial Balance by Naming Series", 9);
 
-// 重写 Frappe 的 getdoctype 调用逻辑，强制传递 doctype
+// Ensure doctype parameter is always included in requests
 frappe.provide("frappe.desk.form.load");
 const originalGetDocType = frappe.desk.form.load.getdoctype;
 
 frappe.desk.form.load.getdoctype = function(doctype, ...args) {
-    // 若未传递 doctype，强制使用 GL Entry
     if (!doctype) {
         doctype = "GL Entry";
     }
     return originalGetDocType.call(this, doctype, ...args);
 };
 
-// 同时处理 URL 参数，确保 GET 请求携带 doctype
+// Handle page load to ensure doctype parameter
 $(document).on("page:load", function() {
-    if (window.location.pathname.includes("query-report/trail_balance_by_naming_series")) {
-        // 检查当前 URL 是否包含 doctype 参数，若没有则添加
+    if (window.location.pathname.includes("query-report/trial_balance_by_naming_series")) {
         const url = new URL(window.location.href);
         if (!url.searchParams.get("doctype")) {
             url.searchParams.set("doctype", "GL Entry");
