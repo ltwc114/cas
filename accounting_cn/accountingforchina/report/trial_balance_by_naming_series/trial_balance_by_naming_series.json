@@ -1,0 +1,29 @@
+{
+    "name": "Trial Balance by Naming Series",
+    "doctype": "Report",
+    "report_type": "Query Report",
+    "document_type": "GL Entry",
+    "ref_doctype": "GL Entry",
+    "is_standard": 1,
+    "filters": [
+        {
+        "fieldname": "company",
+        "fieldtype": "Link",
+        "label": "Company",
+        "options": "Company",
+        "reqd": 1
+        },
+        {
+        "fieldname": "from_date",
+        "fieldtype": "Date",
+        "label": "From Date",
+        "reqd": 1
+        },
+        {
+        "fieldname": "to_date",
+        "fieldtype": "Date",
+        "label": "To Date",
+        "reqd": 1
+        }
+    ]
+}
