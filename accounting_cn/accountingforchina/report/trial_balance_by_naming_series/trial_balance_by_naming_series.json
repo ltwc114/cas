@@ -1,73 +1,29 @@
 {
-    "name": "Trial Balance by Naming Series",
-    "doctype": "Report",
-    "report_type": "Query Report",
-    "document_type": "GL Entry",
-    "ref_doctype": "GL Entry",
-    "is_standard": 1,
-    "filters": [
-        {
-            "fieldname": "company",
-            "fieldtype": "Link",
-            "label": "Company",
-            "options": "Company",
-            "reqd": 1
-        },
-        {
-            "fieldname": "fiscal_year",
-            "fieldtype": "Link",
-            "label": "Fiscal Year",
-            "options": "Fiscal Year",
-            "reqd": 1
-        },
-        {
-            "fieldname": "from_date",
-            "fieldtype": "Date",
-            "label": "From Date",
-            "reqd": 1
-        },
-        {
-            "fieldname": "to_date",
-            "fieldtype": "Date",
-            "label": "To Date",
-            "reqd": 1
-        },
-        {
-            "fieldname": "naming_series_pattern",
-            "label": "Naming Series Pattern",
-            "fieldtype": "Data",
-            "default": ".{company}.-type-.YY.MM.",
-            "description": "Use {company}, {type}, {period} as placeholders"
-        },
-        {
-            "fieldname": "group_by_company",
-            "label": "Group by Company",
-            "fieldtype": "Check",
-            "default": 0
-        },
-        {
-            "fieldname": "group_by_period",
-            "label": "Group by Period",
-            "fieldtype": "Check",
-            "default": 0
-        },
-        {
-            "fieldname": "group_by_type",
-            "label": "Group by Type",
-            "fieldtype": "Check",
-            "default": 0
-        },
-        {
-            "fieldname": "by_naming_series",
-            "label": "Show by Naming Series",
-            "fieldtype": "Check",
-            "default": 0
-        },
-        {
-            "fieldname": "merge_debit_credit",
-            "label": "Merge Debit/Credit",
-            "fieldtype": "Check",
-            "default": 0
-        }
-    ]
+ "add_total_row": 0, 
+ "apply_user_permissions": 1, 
+ "creation": "2014-07-22 11:41:23.743564", 
+ "disabled": 0, 
+ "docstatus": 0, 
+ "doctype": "Report", 
+ "idx": 2, 
+ "is_standard": "Yes", 
+ "modified": "2017-02-24 20:12:33.520866", 
+ "modified_by": "Administrator", 
+ "module": "Accounts", 
+ "name": "Trial Balance", 
+ "owner": "Administrator", 
+ "ref_doctype": "GL Entry", 
+ "report_name": "Trial Balance", 
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "Accounts User"
+  },
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Auditor"
+  }
+ ]
 }
