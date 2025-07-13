@@ -17,7 +17,7 @@
             "hidden": 0,
             "is_query_report": 0,
             "label": "报表",
-            "link_count": 4,
+            "link_count": 5,
             "link_type": "DocType",
             "onboard": 0,
             "type": "Card Break"
@@ -49,6 +49,16 @@
             "link_count": 0,
             "link_to": "AC_CashFlow",
             "link_type": "DocType",
+            "onboard": 0,
+            "type": "Link"
+        },
+        {
+            "hidden": 0,
+            "is_query_report": 1,
+            "label": "财务报表（对比式）",
+            "link_count": 0,
+            "link_to": "financial_statements_cn",
+            "link_type": "Report",
             "onboard": 0,
             "type": "Link"
         },
