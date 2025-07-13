@@ -1,12 +1,10 @@
 // Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 // License: GNU General Public License v3. See license.txt
-
-// 常量定义：提取固定选项列表，减少硬编码
 const REPORT_TYPES = ["Balance Sheet", "Profit and Loss Statement", "Cash Flow"];
 const PERIODICITIES = ["Yearly", "Quarterly", "Monthly"];
 const FILTER_BASES = ["Fiscal Year", "Date Range"];
 
-frappe.query_reports["Financial Statements CN"] = {
+frappe.query_reports["financial_statements_cn"] = {  // 报表名称与注册一致
     "filters": [
         {
             "fieldname": "company",
@@ -37,7 +35,7 @@ frappe.query_reports["Financial Statements CN"] = {
             "default": "Fiscal Year",
             "reqd": 1,
             "on_change": function() {
-                updateFilterVisibility(); // 调用辅助函数处理显示逻辑
+                updateFilterVisibility();
             },
             "description": __("Filter data by fiscal year range or custom date range")
         },
@@ -95,27 +93,18 @@ frappe.query_reports["Financial Statements CN"] = {
         }
     ],
     "formatter": function(value, row, column, data, default_formatter) {
-        // 先应用默认格式化
         value = default_formatter(value, row, column, data);
-        // 对分组行添加加粗样式
         if (data && data.is_group) {
             return `<span style="font-weight: bold;">${value}</span>`;
         }
         return value;
     },
     "onload": function() {
-        // 为报表添加维度筛选器（参数10表示维度在过滤器中的插入位置）
-        erpnext.utils.add_dimensions("Financial Statements CN", 10);
-        // 初始化时执行一次过滤器显示逻辑
+        erpnext.utils.add_dimensions("financial_statements_cn", 10);  // 与报表名称一致
         updateFilterVisibility();
     }
 };
 
-/**
- * 根据"filter_based_on"的值更新过滤器的显示状态
- * - 当基于"Date Range"时，显示日期筛选器，隐藏会计年度筛选器
- * - 当基于"Fiscal Year"时，显示会计年度筛选器，隐藏日期筛选器
- */
 function updateFilterVisibility() {
     const filterBasedOn = frappe.query_report.get_filter_value("filter_based_on");
     const isDateRange = filterBasedOn === "Date Range";
