@@ -1,108 +1,61 @@
-{
-    "add_total_row": 1,
-    "creation": "2023-07-13 16:11:11.925096",
-    "disabled": 0,
-    "docstatus": 0,
-    "doctype": "Report",
-    "filters": [
+// Copyright (c) 2024 Shudou.CN
+// License: MIT
+
+frappe.query_reports["Trial Balance Simple CN"] = {
+    filters: [
+		{
+			fieldname: "company",
+			label: __("Company"),
+			fieldtype: "Link",
+			options: "Company",
+			default: frappe.defaults.get_user_default("Company"),
+			reqd: 1,
+		},
         {
-            "fieldname": "company",
-            "fieldtype": "Link",
-            "label": "Company",
-            "options": "Company",
-            "reqd": 1,
-            "default": "frappe.defaults.get_user_default('Company')"
+            fieldname: "fiscal_year",
+            label: __("Fiscal Year"),
+            fieldtype: "Link",
+            options: "Fiscal Year",
+            reqd: 1,
+            default: erpnext.utils.get_fiscal_year(frappe.datetime.get_today()),
         },
         {
-            "fieldname": "fiscal_year",
-            "fieldtype": "Link",
-            "label": "Fiscal Year",
-            "options": "Fiscal Year",
-            "reqd": 1,
-            "default": "frappe.defaults.get_user_default('fiscal_year')"
+            fieldname: "periodicity",
+            label: __("Periodicity"),
+            fieldtype: "Check",
+            default: 1,
+            onchange: function() {
+                const periodicity = frappe.query_report_filters_by_name.periodicity.get_value();
+                const periodicity_type = frappe.query_report_filters_by_name.periodicity_type;
+                
+                if (periodicity) {
+                    periodicity_type.df.hidden = 0;
+                    periodicity_type.refresh();
+                } else {
+                    periodicity_type.df.hidden = 1;
+                    periodicity_type.refresh();
+                }
+            }
         },
         {
-            "fieldname": "periodicity",
-            "fieldtype": "Check",
-            "label": "Periodicity",
-            "default": 1
-        },
-        {
-            "depends_on": "eval:doc.periodicity",
-            "fieldname": "periodicity_type",
-            "fieldtype": "Select",
-            "label": "Period Type",
-            "options": "Yearly\nQuarterly\nMonthly",
-            "default": "Monthly"
+            fieldname: "periodicity_type",
+            label: __("Period Type"),
+            fieldtype: "Select",
+            options: [
+                "Monthly",
+                "Quarterly",
+                "Yearly"
+            ],
+            default: "Monthly",
+            hidden: 0
         }
     ],
-    "idx": 0,
-    "is_standard": "Yes",
-    "modified": "2024-07-26 00:00:00.000000",
-    "modified_by": "Administrator",
-    "module": "AccountingForChina",
-    "name": "Trial Balance (Simple) CN",
-    "owner": "Administrator",
-    "prepared_report": 0,
-    "ref_doctype": "GL Entry",
-    "report_name": "Trial Balance (Simple) CN",
-    "report_type": "Script Report",
-    "roles": [
-        {"role": "Accounts User"},
-        {"role": "Accounts Manager"},
-        {"role": "Auditor"}
-    ],
-    "script": "accounting_cn.accountingforchina.report.trial_balance_simple_cn.execute",
-    "columns": [
-        {
-            "fieldname": "account",
-            "fieldtype": "Link",
-            "label": "Account",
-            "options": "Account",
-            "width": 300
-        },
-        {
-            "fieldname": "posting_period",
-            "fieldtype": "Data",
-            "label": "Posting Period",
-            "width": 120
-        },
-        {
-            "fieldname": "opening_debit",
-            "fieldtype": "Currency",
-            "label": "Opening Debit",
-            "width": 120
-        },
-        {
-            "fieldname": "opening_credit",
-            "fieldtype": "Currency",
-            "label": "Opening Credit",
-            "width": 120
-        },
-        {
-            "fieldname": "debit",
-            "fieldtype": "Currency",
-            "label": "Debit",
-            "width": 120
-        },
-        {
-            "fieldname": "credit",
-            "fieldtype": "Currency",
-            "label": "Credit",
-            "width": 120
-        },
-        {
-            "fieldname": "closing_debit",
-            "fieldtype": "Currency",
-            "label": "Closing Debit",
-            "width": 120
-        },
-        {
-            "fieldname": "closing_credit",
-            "fieldtype": "Currency",
-            "label": "Closing Credit",
-            "width": 120
-        }
-    ],
-    "title": "Trial Balance (Simple) CN"
-}
+
+    onload: function(report) {
+        // 加载时的初始化逻辑
+        report.page.add_inner_button(__("Export as Excel"), function() {
+            report.export_report("Excel");
+        });
+    },
+
+};
