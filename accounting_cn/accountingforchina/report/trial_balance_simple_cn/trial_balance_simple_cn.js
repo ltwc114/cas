@@ -1,5 +1,4 @@
-// Copyright (c) 2024 Shudou.CN
-// License: MIT
+// Copyright (c) 2025 Shudou.CN
 
 frappe.query_reports["Trial Balance Simple CN"] = {
     filters: [
@@ -21,7 +20,7 @@ frappe.query_reports["Trial Balance Simple CN"] = {
         },
         {
             fieldname: "periodicity",
-            label: __("Periodicity"),
+            label: __("是否分期"),
             fieldtype: "Check",
             default: 1,
             onchange: function() {
@@ -39,7 +38,7 @@ frappe.query_reports["Trial Balance Simple CN"] = {
         },
         {
             fieldname: "periodicity_type",
-            label: __("Period Type"),
+            label: __("会计分期"),
             fieldtype: "Select",
             options: [
                 "Monthly",
@@ -53,14 +52,14 @@ frappe.query_reports["Trial Balance Simple CN"] = {
             fieldname: "cost_center",
             label: __("Cost Center"),
             fieldtype: "MultiSelectList",
-            options: "Cost Center",
+            options: "成本中心",
             get_data: function(txt) {
                 return frappe.db.get_link_options("Cost Center", txt);
             }
         },
         {
             fieldname: "project",
-            label: __("Project"),
+            label: __("项目"),
             fieldtype: "MultiSelectList",
             options: "Project",
             get_data: function(txt) {
@@ -107,21 +106,28 @@ frappe.query_reports["Trial Balance Simple CN"] = {
         },
         {
             fieldname: "show_company",
-            label: __("Show Company"),
+            label: __("显示：公司"),
             fieldtype: "Check",
             default: 1
         },
         {
             fieldname: "show_cost_center",
-            label: __("Show Cost Center"),
+            label: __("显示：成本中心"),
             fieldtype: "Check",
             default: 1
         },
         {
             fieldname: "show_project",
-            label: __("Show Project"),
+            label: __("显示：项目"),
             fieldtype: "Check",
             default: 0
+        },
+        {
+            fieldname: "remove_company_abbreviation",
+            label: __("移除公司简称"),
+            fieldtype: "Check",
+            default: 0,
+            description: __("勾选后将自动去除成本中心和账户字段中的公司简称（如“- N”）")
         }
     ],
 
