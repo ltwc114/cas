@@ -20,7 +20,7 @@ frappe.query_reports["Trial Balance Simple CN"] = {
         },
         {
             fieldname: "periodicity",
-            label: __("是否分期"),
+            label: __("显示：期间"),
             fieldtype: "Check",
             default: 1,
             onchange: function() {
@@ -50,9 +50,9 @@ frappe.query_reports["Trial Balance Simple CN"] = {
         },
         {
             fieldname: "cost_center",
-            label: __("Cost Center"),
+            label: __("成本中心"),
             fieldtype: "MultiSelectList",
-            options: "成本中心",
+            options: "Cost Center",
             get_data: function(txt) {
                 return frappe.db.get_link_options("Cost Center", txt);
             }
@@ -111,6 +111,13 @@ frappe.query_reports["Trial Balance Simple CN"] = {
             default: 1
         },
         {
+            fieldname: "remove_company_abbreviation",
+            label: __("移除公司简称"),
+            fieldtype: "Check",
+            default: 0,
+            description: __("勾选后将自动去除成本中心和账户字段中的公司简称（如“- N”）")
+        },
+        {
             fieldname: "show_cost_center",
             label: __("显示：成本中心"),
             fieldtype: "Check",
@@ -121,13 +128,6 @@ frappe.query_reports["Trial Balance Simple CN"] = {
             label: __("显示：项目"),
             fieldtype: "Check",
             default: 0
-        },
-        {
-            fieldname: "remove_company_abbreviation",
-            label: __("移除公司简称"),
-            fieldtype: "Check",
-            default: 0,
-            description: __("勾选后将自动去除成本中心和账户字段中的公司简称（如“- N”）")
         }
     ],
 
