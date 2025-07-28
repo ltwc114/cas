@@ -29,7 +29,7 @@
 
 4、日清日结：通过导入银行交易明细、全量发票明细自动生成结算日报（优化计划B）
 
-5、报表格式：试算平衡表增加分凭证字、财务报表增加比较信息的列报（优化计划C）
+5、报表格式：<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/trial_balance_simple_cn">试算平衡表增加分凭证字</a>、财务报表增加比较信息的列报（优化计划C）
 
 
 #### License
