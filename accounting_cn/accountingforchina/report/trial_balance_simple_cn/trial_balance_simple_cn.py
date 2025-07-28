@@ -80,6 +80,16 @@ def get_columns(filters):
     
     return columns
 
+def remove_abbreviation(value):
+    """移除字符串末尾的公司简称（格式：“- X”，X为简称）"""
+    if not value or not isinstance(value, str):
+        return value
+    # 分割最后一个“-”后的内容（假设简称以“- ”开头）
+    parts = value.rsplit(" - ", 1)
+    if len(parts) > 1 and parts[1].strip().isupper():  # 假设简称为大写字母
+        return parts[0].strip()
+    return value
+
 def get_data(filters):
     gl = DocType("GL Entry")
     query = frappe.qb.from_(gl)
@@ -136,9 +146,18 @@ def get_data(filters):
     query = query.select(*select_fields).groupby(*group_by_fields).orderby(*group_by_fields)
     result = query.run(as_dict=True) or []
     
-    # 计算余额
+    # 计算余额并处理公司简称
     for row in result:
         row["balance"] = row.get("debit", 0) - row.get("credit", 0)
+        
+        # 根据前端开关决定是否移除简称
+        if filters.get("remove_company_abbreviation"):
+            # 处理成本中心字段
+            if "cost_center" in row:
+                row["cost_center"] = remove_abbreviation(row["cost_center"])
+            # 处理账户字段
+            if "account" in row:
+                row["account"] = remove_abbreviation(row["account"])
     
     return result
 
