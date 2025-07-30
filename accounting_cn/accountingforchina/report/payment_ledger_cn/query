@@ -1,0 +1,30 @@
+SELECT 
+    voucher_type AS "Voucher Type::120",
+    account_type AS "Account Type::120",
+    account AS "Account:Link/Account:200",
+    company AS "Company:Link/Company:120",
+    SUM(CASE WHEN posting_date = %(ReportDate)s THEN amount ELSE 0 END) AS "Today:Currency:150",
+    SUM(CASE WHEN posting_date BETWEEN 
+        DATE_FORMAT(%(ReportDate)s, '%%Y-%%m-%%d') - INTERVAL WEEKDAY(%(ReportDate)s) DAY 
+        AND %(ReportDate)s THEN amount ELSE 0 END) AS "This Week:Currency:150",
+    SUM(CASE WHEN posting_date BETWEEN 
+        DATE_FORMAT(%(ReportDate)s, '%%Y-%%m-01') 
+        AND %(ReportDate)s THEN amount ELSE 0 END) AS "This Month:Currency:150",
+    SUM(CASE WHEN posting_date BETWEEN 
+        DATE_FORMAT(%(ReportDate)s - INTERVAL (QUARTER(%(ReportDate)s)-1)*3 MONTH, '%%Y-%%m-01') 
+        AND %(ReportDate)s THEN amount ELSE 0 END) AS "This Quarter:Currency:150",
+    SUM(CASE WHEN posting_date BETWEEN 
+        DATE_FORMAT(%(ReportDate)s, '%%Y-01-01') 
+        AND %(ReportDate)s THEN amount ELSE 0 END) AS "This Year:Currency:150"
+FROM `tabPayment Ledger Entry`
+WHERE 
+    posting_date >= DATE_FORMAT(%(ReportDate)s, '%%Y-01-01')
+    AND posting_date <= %(ReportDate)s
+GROUP BY 
+    voucher_type,
+    account_type,
+    account,
+    company
+ORDER BY 
+    account,
+    company;
