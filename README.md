@@ -27,9 +27,9 @@
 
 3、事项会计：通过Journal Entry Template配置主要事项核算分录模板（优化计划A）
 
-4、日清日结：通过导入银行交易明细、全量发票明细自动生成结算日报（优化计划B）
+4、日清日结：通过导入银行交易明细、全量发票明细自动生成<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/payment_ledger_cn">结算日报</a>（优化计划B）
 
-5、报表格式：<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/trial_balance_simple_cn">试算平衡表增加分凭证字</a>、比较财务报表及附注披露（优化计划C）
+5、报表格式：<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/trial_balance_simple_cn">试算平衡表增加分凭证字</a>、比较财务报表及<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/disclosure_details_cn">附注披露</a>（优化计划C）
 
 
 #### License
