@@ -1,7 +1,7 @@
 ### China Accounting Standard
 ### Closure + Accounting + Statements
 
- **【CAS】基于中国会计准则的会计数据价值链：结账、凭证、报表** 
+ **【CAS】基于中国会计准则的<br>会计数据价值链：结账、凭证、报表** 
 
 1、预设了三套科目表及两套报税报表格式
 
@@ -38,7 +38,8 @@
 
 #### 【Statements】
 
-- 报表格式：<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/financial_statements_cn">比较财务报表</a>及<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/disclosure_details_cn">附注披露</a>
+- <a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/financial_statements_cn">比较财务报表</a>
+- <a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/disclosure_details_cn">附注披露</a>
 
 
 #### License
