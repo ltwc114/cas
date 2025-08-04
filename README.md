@@ -1,6 +1,7 @@
-## AccountingForChina
+### China Accounting Standard
+### Closure + Accounting + Statements
 
-基于中国会计准则的科目表及会计报表格式
+#### 【CAS】基于中国会计准则的科目表及会计报表格式
 
 1、预设了三套科目表及两套报税报表格式
 
@@ -25,11 +26,19 @@
 ③ 点 CAS > AC_BalanceSheet链接即可查看
 </pre>
 
-3、事项会计：通过Journal Entry Template配置主要事项核算分录模板（优化计划A）
+#### 【Closure】
 
-4、日清日结：通过导入银行交易明细、全量发票明细自动生成<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/payment_ledger_cn">结算日报</a>（优化计划B）
+- <a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/trial_balance_simple_cn">试算平衡表增加分凭证字</a>
 
-5、报表格式：<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/trial_balance_simple_cn">试算平衡表增加分凭证字</a>、<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/financial_statements_cn">比较财务报表</a>及<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/disclosure_details_cn">附注披露</a>（优化计划C）
+#### 【Accounting】
+
+- 事项会计：通过Journal Entry Template配置主要事项核算分录模板（优化计划A）
+
+- 日清日结：通过导入银行交易明细、全量发票明细自动生成<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/payment_ledger_cn">结算日报</a>（优化计划B）
+
+#### 【Statements】
+
+- 报表格式：<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/financial_statements_cn">比较财务报表</a>及<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/disclosure_details_cn">附注披露</a>（优化计划C）
 
 
 #### License
