@@ -1,7 +1,7 @@
 ### China Accounting Standard
 ### Closure + Accounting + Statements
 
-#### 【CAS】基于中国会计准则的科目表及会计报表格式
+ **【CAS】基于中国会计准则的会计数据价值链：结账、凭证、报表** 
 
 1、预设了三套科目表及两套报税报表格式
 
@@ -15,7 +15,7 @@
 
 ![输入图片说明](COA.png)
 
-### 预设报表格式启用方式：
+3、预设报表格式启用方式：
 <pre>
 ① /app/ac_balancesheet_config/new-ac_balancesheet
 - [版本]输入NORM或SMES（即公司科目表对应的一般企业会计准则或小企业会计准则）
@@ -32,13 +32,13 @@
 
 #### 【Accounting】
 
-- 事项会计：通过Journal Entry Template配置主要事项核算分录模板（优化计划A）
+- 事项会计：通过Journal Entry Template配置主要事项核算分录模板
 
-- 日清日结：通过导入银行交易明细、全量发票明细自动生成<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/payment_ledger_cn">结算日报</a>（优化计划B）
+- 日清日结：通过导入银行交易明细、全量发票明细自动生成<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/payment_ledger_cn">结算日报</a>
 
 #### 【Statements】
 
-- 报表格式：<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/financial_statements_cn">比较财务报表</a>及<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/disclosure_details_cn">附注披露</a>（优化计划C）
+- 报表格式：<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/financial_statements_cn">比较财务报表</a>及<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/disclosure_details_cn">附注披露</a>
 
 
 #### License
