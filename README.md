@@ -35,6 +35,8 @@
 
 - 日清日结：通过导入银行交易明细、全量发票明细自动生成<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/payment_ledger_cn">结算日报</a>
 
+- <a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/doctype/fixed_expense_table">调整分录台账</a>
+
 #### 【Statements】
 
 - <a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/financial_statements_cn">比较财务报表</a>
