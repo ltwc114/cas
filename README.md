@@ -27,7 +27,7 @@
 
 #### 【Closure】
 
-- <a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/trial_balance_simple_cn">试算平衡表增加分凭证字</a>
+- <a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/trial_balance_simple_cn">凭证汇总</a>：试算平衡表增加分凭证字
 
 #### 【Accounting】
 
@@ -35,7 +35,7 @@
 
 - 日清日结：通过导入银行交易明细、全量发票明细自动生成<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/payment_ledger_cn">结算日报</a>
 
-- <a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/doctype/fixed_expense_table">调整分录台账</a>
+- <a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/doctype/fixed_expense_table">预提费用</a>：通过费用台账每月自动运行预提费用任务
 
 #### 【Statements】
 
