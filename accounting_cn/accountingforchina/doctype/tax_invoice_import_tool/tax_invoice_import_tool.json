@@ -1,0 +1,81 @@
+{
+    "allow_copy": 1,
+    "creation": "2023-10-01 00:00:00.000000",
+    "doctype": "DocType",
+    "editable_grid": 1,
+    "engine": "InnoDB",
+    "field_order": [
+        "company",
+        "invoice_type",
+        "create_missing_party",
+        "accounting_dimensions_section",
+        "cost_center",
+        "invoices"
+    ],
+    "fields": [
+        {
+            "fieldname": "company",
+            "fieldtype": "Link",
+            "in_list_view": 1,
+            "label": "Company",
+            "options": "Company",
+            "reqd": 1
+        },
+        {
+            "fieldname": "invoice_type",
+            "fieldtype": "Select",
+            "label": "Invoice Type",
+            "options": "Sales\nPurchase",
+            "reqd": 1
+        },
+        {
+            "default": "0",
+            "description": "Create missing customer or supplier",
+            "fieldname": "create_missing_party",
+            "fieldtype": "Check",
+            "label": "Create Missing Party"
+        },
+        {
+            "collapsible": 1,
+            "fieldname": "accounting_dimensions_section",
+            "fieldtype": "Section Break",
+            "label": "Accounting Dimensions"
+        },
+        {
+            "fieldname": "cost_center",
+            "fieldtype": "Link",
+            "label": "Cost Center",
+            "options": "Cost Center"
+        },
+        {
+            "allow_bulk_edit": 1,
+            "fieldname": "invoices",
+            "fieldtype": "Table",
+            "options": "Tax Invoice Import Tool Item",
+            "label": "Invoice Items",
+            "reqd": 1
+        }
+    ],
+    "hide_toolbar": 1,
+    "issingle": 1,
+    "modified": "2023-10-01 00:00:00.000000",
+    "modified_by": "Administrator",
+    "module": "Accounts",
+    "name": "Tax Invoice Import Tool",
+    "owner": "Administrator",
+    "permissions": [
+        {
+            "create": 1,
+            "email": 1,
+            "print": 1,
+            "read": 1,
+            "role": "System Manager",
+            "share": 1,
+            "write": 1
+        }
+    ],
+    "quick_entry": 1,
+    "sort_field": "modified",
+    "sort_order": "DESC",
+    "track_changes": 1
+}
