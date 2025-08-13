@@ -33,7 +33,7 @@
 
 - 事项会计：通过Journal Entry Template配置主要事项核算分录模板
 
-- 日清日结：通过导入银行交易明细、<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/doctype/tax_invoice_import_tool">全量发票明细</a>自动生成<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/payment_ledger_cn">结算日报</a>
+- 日清日结：通过导入银行交易明细、<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/doctype/tax_invoice_import_tool">全量发票明细</a>自动生成<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/payment_ledger_report">结算日报</a>
 
 - <a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/doctype/budget">预算编制</a>：编制预算同时建立<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/doctype/fixed_expense_table">预提费用</a>台账（每月运行任务）
 
