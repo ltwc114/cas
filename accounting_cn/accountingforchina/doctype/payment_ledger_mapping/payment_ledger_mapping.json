@@ -1,0 +1,47 @@
+{
+    "name": "Payment Ledger Mapping",
+    "doctype": "DocType",
+    "module": "Accounts",
+    "autoname": "format:Payment Ledger Mapping - {company}",
+    "track_changes": 1,
+    "fields": [
+        {
+            "fieldname": "name",
+            "label": "Name",
+            "fieldtype": "Data",
+            "reqd": true,
+            "read_only": 1
+        },
+        {
+            "fieldname": "company",
+            "label": "Company",
+            "fieldtype": "Link",
+            "options": "Company",
+            "reqd": true,
+            "unique": true,
+            "onchange": "frappe.model.set_value(doc.doctype, doc.name, 'name', 'Payment Ledger Mapping - ' + doc.company)"
+        },
+        {
+            "fieldname": "account_mappings",
+            "label": "Account Mappings",
+            "fieldtype": "Table",
+            "options": "Payment Ledger Mapping Item",
+            "reqd": true
+        }
+    ],
+    "permissions": [
+        {
+            "role": "System Manager",
+            "read": 1,
+            "write": 1,
+            "create": 1,
+            "delete": 1
+        },
+        {
+            "role": "Accounts Manager",
+            "read": 1,
+            "write": 1,
+            "create": 1
+        }
+    ]
+}
