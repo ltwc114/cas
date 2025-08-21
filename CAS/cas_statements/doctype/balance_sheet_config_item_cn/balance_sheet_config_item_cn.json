@@ -1,0 +1,44 @@
+{
+    "name": "Balance Sheet Config Item CN",
+    "doctype": "DocType",
+    "module": "cas",
+    "label": "Balance Sheet Config Item CN",
+    "description": "Item of Balance Sheet Config CN, mapping account to reporting item with sort ID",
+    "is_single": false,
+    "is_tree": false,
+    "custom": false,
+    "istable": true,
+    "fields": [
+        {
+            "fieldname": "account",
+            "label": "Account",
+            "fieldtype": "Link",
+            "options": "Account",
+            "reqd": 1,
+            "description": "GL Account to be mapped (filtered by current company)",
+            "get_query": "get_account_query"
+        },
+        {
+            "fieldname": "reporting_item",
+            "label": "Reporting Item",
+            "fieldtype": "Data",
+            "reqd": 1,
+            "description": "Display name in balance sheet (replaces original account name)"
+        },
+        {
+            "fieldname": "sort_id",
+            "label": "Sort ID",
+            "fieldtype": "Int",
+            "reqd": 1,
+            "description": "Sort order in report (smaller number comes first)"
+        },
+        {
+            "fieldname": "account_type",
+            "label": "Account Type",
+            "fieldtype": "Select",
+            "options": "Asset\nLiability\nEquity",
+            "reqd": 1,
+            "description": "Category of account (must match balance sheet section)"
+        }
+    ]
+}
