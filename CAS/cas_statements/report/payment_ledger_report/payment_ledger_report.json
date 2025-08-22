@@ -1,0 +1,20 @@
+{
+    "add_total_row": 1,
+    "columns": [],
+    "creation": "2024-01-01 00:00:00",
+    "doctype": "Report",
+    "filters": [],
+    "is_standard": "Yes",
+    "js": "erpnext/accounts/report/payment_ledger_report/payment_ledger_report.js",
+    "module": "Accounts",
+    "name": "Payment Ledger Report",
+    "python_script": "erpnext/accounts/report/payment_ledger_report/payment_ledger_report.py",
+    "ref_doctype": "Payment Ledger Entry",
+    "report_type": "Script Report",
+    "roles": [
+        {"role": "Accounts User"},
+        {"role": "Accounts Manager"},
+        {"role": "System Manager"}
+    ]
+}
+    
