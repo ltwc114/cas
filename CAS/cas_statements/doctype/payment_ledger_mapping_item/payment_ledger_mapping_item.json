@@ -1,0 +1,27 @@
+{
+    "name": "Payment Ledger Mapping Item",
+    "doctype": "DocType",
+    "module": "Accounts",
+    "istable": 1,
+    "fields": [
+        {
+            "fieldname": "account",
+            "label": "Account",
+            "fieldtype": "Link",
+            "options": "Account",
+            "reqd": true
+        },
+        {
+            "fieldname": "account_type",
+            "label": "Account Type",
+            "fieldtype": "Data",
+            "read_only": 1
+        },
+        {
+            "fieldname": "report_item",
+            "label": "Report Item",
+            "fieldtype": "Data",
+            "reqd": true
+        }
+    ]
+}
