@@ -1,0 +1,66 @@
+{
+  "name": "CN Fixed Expense Table",
+  "doctype": "DocType",
+  "module": "CAS Accounting",
+  "autoname": "field:expense_code",
+  "fields": [
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "options": "Company",
+      "reqd": 1
+    },
+    {
+      "fieldname": "expense_code",
+      "label": "Expense Code",
+      "fieldtype": "Data",
+      "reqd": 1
+    },
+    {
+      "fieldname": "expense_item",
+      "label": "Expense Item",
+      "fieldtype": "Link",
+      "options": "Account",
+      "reqd": 1,
+      "description": "关联会计科目（费用类）"
+    },
+    {
+      "fieldname": "year",
+      "label": "Fiscal Year",
+      "fieldtype": "Link",
+      "options": "Fiscal Year",
+      "reqd": 1
+    },
+    {
+      "fieldname": "monthly_amounts",
+      "label": "Monthly Amounts",
+      "fieldtype": "Table",
+      "options": "Fixed Expense Month",
+      "description": "12个月金额配置"
+    },
+    {
+      "fieldname": "auto_post_date",
+      "label": "Auto Post Date",
+      "fieldtype": "Int",
+      "default": 1,
+      "description": "每月自动记账日期（1-28）"
+    },
+    {
+      "fieldname": "credit_account",
+      "label": "Credit Account",
+      "fieldtype": "Link",
+      "options": "Account",
+      "reqd": 1,
+      "description": "贷方科目（如应付账款）"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Accounts Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    }
+  ]
+}
