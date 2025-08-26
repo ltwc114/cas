@@ -1,7 +1,7 @@
 {
     "name": "Balance Sheet Config Item CN",
     "doctype": "DocType",
-    "module": "cas",
+    "module": "CAS Statements",
     "label": "Balance Sheet Config Item CN",
     "description": "Item of Balance Sheet Config CN, mapping account to reporting item with sort ID",
     "is_single": false,
