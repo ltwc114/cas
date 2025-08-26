@@ -1,7 +1,7 @@
 {
     "name": "Balance Sheet Config CN",
     "doctype": "DocType",
-    "module": "cas",
+    "module": "CAS Statements",
     "label": "Balance Sheet Config CN",
     "description": "Configuration template for Balance Sheet CN, including account-reporting item mapping and sorting",
     "is_single": false,
