@@ -60,8 +60,8 @@
     "issingle": 1,
     "modified": "2023-10-01 00:00:00.000000",
     "modified_by": "Administrator",
-    "module": "Accounts",
-    "name": "Tax Invoice Import Tool",
+    "module": "CAS Accounting",
+    "name": "CN Tax Invoice Import Tool",
     "owner": "Administrator",
     "permissions": [
         {
