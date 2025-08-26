@@ -1,9 +1,9 @@
 [project]
-name = "accounting_cn"
+name = "CAS"
 authors = [
-    { name = "json_wang", email = "sonic3k@qq.com"}
+    { name = "Shudou.CN", email = "ShudouCN@feesow.com"}
 ]
-description = "中国会计报表"
+description = "China Accounting Standards: Closure, Accounting, Statements"
 requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]
