@@ -1,7 +1,7 @@
 {
     "name": "Payment Ledger Mapping Item",
     "doctype": "DocType",
-    "module": "Accounts",
+    "module": "CAS Statements",
     "istable": 1,
     "fields": [
         {
