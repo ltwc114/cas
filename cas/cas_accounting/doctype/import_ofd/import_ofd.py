@@ -6,7 +6,7 @@ import re
 import traceback
 from frappe.utils import flt
 from frappe.model.document import Document
-from accounting_cn.utils import get_ofd_xml, extract_amount
+from cas.utils import get_ofd_xml, extract_amount
 
 class ImportOFD(Document):
     def validate(self):
