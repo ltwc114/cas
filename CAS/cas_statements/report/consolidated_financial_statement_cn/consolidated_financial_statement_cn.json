@@ -93,11 +93,11 @@
   }
  ],
  "idx": 0,
- "is_standard": "Yes",
+ "is_standard": "No",
  "letterhead": null,
  "modified": "2025-08-19 19:12:40.231399",
  "modified_by": "Administrator",
- "module": "Accounts",
+ "module": "CAS Statements",
  "name": "Consolidated Financial Statement CN",
  "owner": "Administrator",
  "prepared_report": 0,
