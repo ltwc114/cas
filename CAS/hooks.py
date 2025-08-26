@@ -1,8 +1,8 @@
-app_name = "accounting_cn"
-app_title = "AccountingForChina"
-app_publisher = "json_wang"
-app_description = "Chinese Financial Statements"
-app_email = "json_wang@qq.com"
+app_name = "CAS"
+app_title = "CAS"
+app_publisher = "Shudou.CN"
+app_description = "Chinese Accounting Standard"
+app_email = "ShudouCN@feesow.com"
 app_license = "agpl-3.0"
 
 override_whitelisted_methods = {
@@ -11,14 +11,3 @@ override_whitelisted_methods = {
 }
 
 required_apps = ["erpnext"]
-
-reports = [
-    {
-        "name": "Financial Statements CN",
-        "module": "AccountingForChina",
-        "doctype": "GL Entry",
-        "report_type": "Query Report",
-        "is_standard": "Yes",
-        "route": "query-report/Financial Statements CN"
-    }
-]
