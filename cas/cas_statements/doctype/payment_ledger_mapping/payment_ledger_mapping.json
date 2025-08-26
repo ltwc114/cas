@@ -1,7 +1,7 @@
 {
     "name": "Payment Ledger Mapping",
     "doctype": "DocType",
-    "module": "CAS Statemetns",
+    "module": "CAS Statements",
     "autoname": "format:Payment Ledger Mapping - {company}",
     "track_changes": 1,
     "fields": [
