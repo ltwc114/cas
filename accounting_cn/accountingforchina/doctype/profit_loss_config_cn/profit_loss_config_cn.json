@@ -1,0 +1,54 @@
+{
+    "name": "Profit Loss Config CN",
+    "allow_rename": 1,
+    "naming_rule": "Expression",
+    "autoname": "format:{company}_{template_name}",
+    "doctype": "DocType",
+    "module": "cas",
+    "label": "Profit Loss Config CN",
+    "description": "Configuration template for Profit Loss CN, including account-reporting item mapping and sorting",
+    "is_single": false,
+    "is_tree": false,
+    "custom": false,
+    "fields": [
+        {
+            "fieldname": "company",
+            "label": "Company",
+            "fieldtype": "Link",
+            "options": "Company",
+            "reqd": 1,
+            "description": "Company for which this template is applicable"
+        },
+        {
+            "fieldname": "template_name",
+            "label": "Template Name",
+            "fieldtype": "Data",
+            "reqd": 1,
+            "description": "Name of the profit loss template (used as document ID on save)"
+        },
+        {
+            "fieldname": "items",
+            "label": "Config Items",
+            "fieldtype": "Table",
+            "options": "Profit Loss Config Item CN",
+            "reqd": 1,
+            "description": "List of account mappings and sorting configurations"
+        }
+    ],
+    "permissions": [
+        {
+            "role": "System Manager",
+            "read": 1,
+            "write": 1,
+            "create": 1,
+            "delete": 1
+        },
+        {
+            "role": "Accounts Manager",
+            "read": 1,
+            "write": 1,
+            "create": 1
+        }
+    ],
+    "onload": "set_template_name_as_id"
+}
