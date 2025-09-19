@@ -1,8 +1,8 @@
 ### China Accounting Standard
 
- **【CASA】基于中国会计准则的<br>会计数据价值链：结账、凭证、报表和归档** 
+**【CASA】基于中国会计准则的<br>会计数据价值链：结账、凭证、报表和归档** 
 
-1、预设了三套科目表及两套报税报表格式
+#### CAS（中国会计准则）三套科目表
 
 |json文件   |准则   |政策原文   |
 |---|---|---|
@@ -10,20 +10,6 @@
 |cn_norm_chart_of_accounts2024.json |企业会计准则（一般企业） |https://kjs.mof.gov.cn/zhengcefabu/201905/P020190510359607790104.pdf |
 |cn_smes_chart_of_accounts2024.json |小企业会计准则 |https://kjs.mof.gov.cn/zhengcefabu/201111/P020111118325852734144.pdf |
 
-2、安装后创建公司时，点“会计”标签页，选择按“Standard Template”创建科目表再选择对应的标准模板
-
-![输入图片说明](COA.png)
-
-3、预设报表格式启用方式：
-<pre>
-① /app/ac_balancesheet_config/new-ac_balancesheet
-- [版本]输入NORM或SMES（即公司科目表对应的一般企业会计准则或小企业会计准则）
-- 点【配置税务格式】, 关闭(❎)Message弹窗
-② /app/ac_balancesheet/new-ac_balancesheet
-- 选择公司、报告日期、版本
-- 点【生成报表】, 关闭(❎)Message弹窗
-③ 点 CAS > AC_BalanceSheet链接即可查看
-</pre>
 
 #### 【Closure】
 
