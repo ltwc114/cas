@@ -1,6 +1,6 @@
 ### China Accounting Standard
 
- **【CAS】基于中国会计准则的<br>会计数据价值链：结账、凭证、报表** 
+ **【CASA】基于中国会计准则的<br>会计数据价值链：结账、凭证、报表和归档** 
 
 1、预设了三套科目表及两套报税报表格式
 
@@ -46,6 +46,12 @@
 
 - <a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/budget_variance_report_cn">预算反馈</a>：通过期间分解（YTD+BOY+RoFo）跟踪预算进度
 
-#### License
-
-agpl-3.0
+#### 【Archive】(in development)
+——工商、税务、财政——
+- 登记档案查阅 
+- 企业年报归档 
+- 客户准入建档 
+- 纳税申报归档 
+- 留存备查资料 
+- 审计抽查资料 
+- 项目申报资料 
