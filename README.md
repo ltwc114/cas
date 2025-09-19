@@ -1,4 +1,4 @@
-### China Accounting Standard
+### CAS: China Accounting Standard
 
 **基于中国会计准则（CAS）的<br>会计数据价值链：结账（Closure）、凭证（Accounting）、报表（Statements）和归档（Archive）** 
 
