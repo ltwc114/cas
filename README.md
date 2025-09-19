@@ -1,6 +1,6 @@
 ### China Accounting Standard
 
-**【CASA】基于中国会计准则的<br>会计数据价值链：结账、凭证、报表和归档** 
+**基于中国会计准则（CAS）的<br>会计数据价值链：结账（Closure）、凭证（Accounting）、报表（Statements）和归档（Archive）** 
 
 #### CAS（中国会计准则）三套科目表
 
@@ -9,7 +9,6 @@
 |cn_cnpo_chart_of_accounts2025.json |民间非营利组织会计制度 |https://kjs.mof.gov.cn/zhengcefabu/202501/P020250207583354447746.pdf |
 |cn_norm_chart_of_accounts2024.json |企业会计准则（一般企业） |https://kjs.mof.gov.cn/zhengcefabu/201905/P020190510359607790104.pdf |
 |cn_smes_chart_of_accounts2024.json |小企业会计准则 |https://kjs.mof.gov.cn/zhengcefabu/201111/P020111118325852734144.pdf |
-
 
 #### 【Closure】
 
@@ -34,6 +33,7 @@
 
 #### 【Archive】(in development)
 ——工商、税务、财政——
+
 - 登记档案查阅 
 - 企业年报归档 
 - 客户准入建档 
