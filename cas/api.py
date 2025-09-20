@@ -1,4 +1,4 @@
-# accounting_cn/accounting_cn/api.py
+# cas/cas/api.py
 import frappe
 from frappe import _
 
