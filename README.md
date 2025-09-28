@@ -14,6 +14,10 @@
 
 - <a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/trial_balance_simple_cn">凭证汇总</a>：试算平衡表增加分凭证字
 
+- 试算平衡
+
+- 关账预检
+
 #### 【Accounting】
 
 - 事项会计：通过Journal Entry Template配置主要事项核算分录模板
@@ -27,7 +31,6 @@
 - <a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/financial_statements_cn">比较财务报表</a>（资产负债表、<a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/profit_and_loss_statement_cn">利润表</a>、现金流量表）
 
 - <a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/disclosure_details_cn">附注披露</a>：应收账款账龄表、应付职工薪酬明细表、应交税费明细表、利润分配表等
-
 
 - <a href="https://gitee.com/feesow/ShudouCN/tree/ofd-v1/accounting_cn/accountingforchina/report/budget_variance_report_cn">预算反馈</a>：通过期间分解（YTD+BOY+RoFo）跟踪预算进度
 
