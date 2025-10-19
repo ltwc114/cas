@@ -14,7 +14,7 @@
 
 - <a href="https://gitee.com/feesow/ShudouCN/tree/v15/cas/cas/report/trial_balance_simple_cn">凭证汇总</a>：试算平衡表增加分凭证字
 
-- 试算平衡：将累计借贷发生额（按月、季、半年）分期，方便对比各期趋势
+- <a href="https://gitee.com/feesow/ShudouCN/tree/v15/cas/cas/report/trial_balance_cn">试算平衡</a>：将累计借贷方发生额分期
 
 - 关账预检
 
