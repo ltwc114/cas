@@ -1,5 +1,5 @@
-app_name = "accounting_cn"
-app_title = "AccountingForChina"
+app_name = "cas"
+app_title = "CAS"
 app_publisher = "json_wang"
 app_description = "Chinese Financial Statements compliance solution, including China-specific chart of accounts and multi-version financial reports."
 app_email = "json_wang@qq.com"
