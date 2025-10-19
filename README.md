@@ -12,9 +12,9 @@
 
 #### 【Closure】
 
-- <a href="https://gitee.com/feesow/ShudouCN/tree/v15/cas/cas/report/trial_balance_simple_cn">凭证汇总</a>：试算平衡表增加分凭证字
+- <a href="https://gitee.com/feesow/ShudouCN/tree/dev/cas/cas/report/trial_balance_simple_cn">凭证汇总</a>：试算平衡表增加分凭证字
 
-- 试算平衡
+- <a href="https://gitee.com/feesow/ShudouCN/tree/dev/cas/cas/report/trial_balance_cn">试算平衡</a>：将累计借贷方发生额分期
 
 - 关账预检
 
@@ -22,18 +22,18 @@
 
 - 事项会计：通过Journal Entry Template配置主要事项核算分录模板
 
-- 日清日结：通过导入银行交易明细、<a href="https://gitee.com/feesow/ShudouCN/tree/v15/cas/cas/doctype/tax_invoice_import_tool">全量发票明细</a>自动生成<a href="https://gitee.com/feesow/ShudouCN/tree/v15/cas/cas/report/payment_ledger_report">结算日报</a>
+- 日清日结：通过导入银行交易明细、<a href="https://gitee.com/feesow/ShudouCN/tree/dev/cas/cas/doctype/tax_invoice_import_tool">全量发票明细</a>自动生成<a href="https://gitee.com/feesow/ShudouCN/tree/dev/cas/cas/report/payment_ledger_report">结算日报</a>
 
-- <a href="https://gitee.com/feesow/ShudouCN/tree/v15/cas/cas/doctype/budget">预算编制</a>：编制预算同时建立<a href="https://gitee.com/feesow/ShudouCN/tree/v15/cas/cas/doctype/fixed_expense_table">预提费用</a>台账（每月运行任务）
+- <a href="https://gitee.com/feesow/ShudouCN/tree/dev/cas/cas/doctype/budget">预算编制</a>：编制预算同时建立<a href="https://gitee.com/feesow/ShudouCN/tree/dev/cas/cas/doctype/fixed_expense_table">预提费用</a>台账（每月运行任务）
 
 #### 【Statements】
 
-- <a href="https://gitee.com/feesow/ShudouCN/tree/v15/cas/cas/report/financial_statements_cn">比较财务报表</a>（<a href="https://gitee.com/feesow/ShudouCN/tree/v15/cas/cas/report/consolidated_financial_statement_cn">合并财务报表</a>、
-<a href="https://gitee.com/feesow/ShudouCN/tree/v15/cas/cas/report/balance_sheet_cn">资产负债表</a>、<a href="https://gitee.com/feesow/ShudouCN/tree/v15/cas/cas/report/profit_and_loss_statement_cn">利润表</a>、现金流量表）
+- <a href="https://gitee.com/feesow/ShudouCN/tree/dev/cas/cas/report/financial_statements_cn">比较财务报表</a>（<a href="https://gitee.com/feesow/ShudouCN/tree/dev/cas/cas/report/consolidated_financial_statement_cn">合并财务报表</a>、
+<a href="https://gitee.com/feesow/ShudouCN/tree/dev/cas/cas/report/balance_sheet_cn">资产负债表</a>、<a href="https://gitee.com/feesow/ShudouCN/tree/dev/cas/cas/report/profit_and_loss_statement_cn">利润表</a>、现金流量表）
 
-- <a href="https://gitee.com/feesow/ShudouCN/tree/v15/cas/cas/report/disclosure_details_cn">附注披露</a>：应收账款账龄表、应付职工薪酬明细表、应交税费明细表、利润分配表等
+- <a href="https://gitee.com/feesow/ShudouCN/tree/dev/cas/cas/report/disclosure_details_cn">附注披露</a>：应收账款账龄表、应付职工薪酬明细表、应交税费明细表、利润分配表等
 
-- <a href="https://gitee.com/feesow/ShudouCN/tree/v15/cas/cas/report/budget_variance_report_cn">预算反馈</a>：通过期间分解（YTD+BOY+RoFo）跟踪预算进度
+- <a href="https://gitee.com/feesow/ShudouCN/tree/dev/cas/cas/report/budget_variance_report_cn">预算反馈</a>：通过期间分解（YTD+BOY+RoFo）跟踪预算进度
 
 #### 【Archive】(in development)
 ——工商、税务、财政——
