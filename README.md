@@ -16,7 +16,7 @@
 
 - <a href="https://gitee.com/feesow/ShudouCN/tree/v15/cas/cas/report/trial_balance_cn">试算平衡</a>：将累计借贷方发生额分期
 
-- 关账预检
+- 关账预检：账实/账证/账账/账表核对表
 
 #### 【Accounting】
 
